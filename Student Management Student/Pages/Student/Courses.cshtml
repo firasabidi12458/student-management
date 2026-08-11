@@ -1,0 +1,97 @@
+@page
+@model Student_Management_Student.Pages.Student.CoursesModel
+@{
+    ViewData["Title"] = "My Courses";
+    ViewData["ActivePage"] = "Courses";
+    Layout = "/Pages/Student/_StudentLayout.cshtml";
+}
+
+<div class="stat-grid">
+    <div class="stat-chip">
+        <div class="stat-icon purple">📚</div>
+        <div>
+            <div class="stat-value">@Model.Enrollments.Count</div>
+            <div class="stat-label">Total Courses</div>
+        </div>
+    </div>
+    <div class="stat-chip">
+        <div class="stat-icon green">✅</div>
+        <div>
+            <div class="stat-value">@Model.Enrollments.Count(e => e.Grade == "A" || e.Grade == "A-" || e.Grade == "B+" || e.Grade == "B")</div>
+            <div class="stat-label">Passing Courses</div>
+        </div>
+    </div>
+    <div class="stat-chip">
+        <div class="stat-icon amber">⭐</div>
+        <div>
+            <div class="stat-value">@Model.Enrollments.Sum(e => e.Course?.Credits ?? 0)</div>
+            <div class="stat-label">Total Credits</div>
+        </div>
+    </div>
+    <div class="stat-chip">
+        <div class="stat-icon cyan">📅</div>
+        <div>
+            <div class="stat-value">@Model.Enrollments.Count(e => string.IsNullOrEmpty(e.Grade))</div>
+            <div class="stat-label">In Progress</div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header-row">
+        <h2 class="card-title">Enrolled Courses</h2>
+        <span style="font-size:0.8rem; color:var(--text-muted);">@DateTime.Now.ToString("MMMM yyyy")</span>
+    </div>
+
+    @if (!Model.Enrollments.Any())
+    {
+        <div style="text-align:center; padding:3rem 0; color:var(--text-muted);">
+            <div style="font-size:2.5rem; margin-bottom:.75rem;">📚</div>
+            <div style="font-size:0.9rem;">No courses enrolled yet.</div>
+        </div>
+    }
+    else
+    {
+        <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(280px,1fr)); gap:1rem;">
+            @foreach (var enrollment in Model.Enrollments)
+            {
+                var course = enrollment.Course;
+                var gradeBadge = string.IsNullOrEmpty(enrollment.Grade) ? "badge-cyan" :
+                                 enrollment.Grade.StartsWith("A") ? "badge-green" :
+                                 enrollment.Grade.StartsWith("B") ? "badge-blue" :
+                                 enrollment.Grade.StartsWith("C") ? "badge-amber" : "badge-red";
+
+                <div style="background:var(--surface-2); border:1px solid var(--border); border-radius:14px; padding:1.25rem; transition:border-color .2s;"
+                     onmouseover="this.style.borderColor='rgba(79,70,229,0.4)'"
+                     onmouseout="this.style.borderColor='var(--border)'">
+
+                    <div style="display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:.75rem;">
+                        <div>
+                            <div style="font-size:0.7rem; color:var(--text-muted); letter-spacing:.05em; text-transform:uppercase;">@course?.Code</div>
+                            <div style="font-weight:600; font-size:0.95rem; margin-top:2px; line-height:1.3;">@course?.Name</div>
+                        </div>
+                        <span class="badge @gradeBadge">@(string.IsNullOrEmpty(enrollment.Grade) ? "In Progress" : enrollment.Grade)</span>
+                    </div>
+
+                    <div style="font-size:0.8rem; color:var(--text-muted); margin-bottom:.5rem;">
+                        <span>👨‍🏫 @course?.Instructor</span>
+                    </div>
+                    <div style="font-size:0.8rem; color:var(--text-muted); margin-bottom:.5rem;">
+                        <span>🕐 @course?.Schedule</span>
+                    </div>
+                    <div style="font-size:0.8rem; color:var(--text-muted); margin-bottom:.75rem;">
+                        <span>📍 @course?.Room</span>
+                    </div>
+
+                    <div style="display:flex; justify-content:space-between; align-items:center; padding-top:.75rem; border-top:1px solid var(--border);">
+                        <span style="font-size:0.75rem; color:var(--text-muted);">@course?.Credits credits</span>
+                        @if (enrollment.GradePoints.HasValue)
+                        {
+                            <span style="font-size:0.75rem; color:var(--accent-green); font-weight:600;">@enrollment.GradePoints.Value.ToString("F1") pts</span>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

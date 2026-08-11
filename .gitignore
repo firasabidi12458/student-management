@@ -1,0 +1,131 @@
+# ================================
+# Visual Studio
+# ================================
+
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# ================================
+# Build results
+# ================================
+
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+[Aa]rm/
+[Aa]rm64/
+
+# ================================
+# Visual Studio Code
+# ================================
+
+.vscode/
+
+# ================================
+# JetBrains Rider / ReSharper
+# ================================
+
+.idea/
+*.sln.iml
+_ReSharper*/
+*.[Rr]e[Ss]harper
+*.DotSettings.user
+
+# ================================
+# User-specific files
+# ================================
+
+*.user
+*.rsuser
+
+# ================================
+# NuGet
+# ================================
+
+*.nupkg
+*.snupkg
+packages/
+.nuget/
+
+# ================================
+# ASP.NET Core
+# ================================
+
+wwwroot/lib/
+
+# ================================
+# Logs
+# ================================
+
+*.log
+logs/
+
+# ================================
+# Test results
+# ================================
+
+TestResults/
+*.trx
+
+# ================================
+# Coverage
+# ================================
+
+coverage/
+*.coverage
+*.coveragexml
+
+# ================================
+# Database files
+# ================================
+
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+
+# ================================
+# Local configuration / secrets
+# ================================
+
+appsettings.Local.json
+appsettings.*.Local.json
+
+# User Secrets
+secrets.json
+
+# ================================
+# Environment variables
+# ================================
+
+.env
+.env.*
+!.env.example
+
+# ================================
+# OS generated files
+# ================================
+
+.DS_Store
+Thumbs.db
+ehthumbs.db
+
+# ================================
+# Azure / publish
+# ================================
+
+PublishProfiles/
+*.publishsettings
+
+# ================================
+# Docker
+# ================================
+
+docker-compose.override.yml

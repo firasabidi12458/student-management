@@ -1,0 +1,96 @@
+@page
+@model Student_Management_Student.Pages.Student.AnnouncementsModel
+@{
+    ViewData["Title"] = "Announcements";
+    ViewData["ActivePage"] = "Announcements";
+    Layout = "/Pages/Student/_StudentLayout.cshtml";
+}
+
+<div class="stat-grid">
+    <div class="stat-chip">
+        <div class="stat-icon purple">📢</div>
+        <div>
+            <div class="stat-value">@Model.Announcements.Count</div>
+            <div class="stat-label">Total</div>
+        </div>
+    </div>
+    <div class="stat-chip">
+        <div class="stat-icon red">🚨</div>
+        <div>
+            <div class="stat-value">@Model.Announcements.Count(a => a.Category == "Urgent")</div>
+            <div class="stat-label">Urgent</div>
+        </div>
+    </div>
+    <div class="stat-chip">
+        <div class="stat-icon cyan">🎓</div>
+        <div>
+            <div class="stat-value">@Model.Announcements.Count(a => a.Category == "Academic")</div>
+            <div class="stat-label">Academic</div>
+        </div>
+    </div>
+    <div class="stat-chip">
+        <div class="stat-icon green">🎉</div>
+        <div>
+            <div class="stat-value">@Model.Announcements.Count(a => a.Category == "Event")</div>
+            <div class="stat-label">Events</div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header-row">
+        <h2 class="card-title">All Announcements</h2>
+        <span style="font-size:0.8rem; color:var(--text-muted);">Latest first</span>
+    </div>
+
+    @if (!Model.Announcements.Any())
+    {
+        <div style="text-align:center; padding:3rem 0; color:var(--text-muted);">
+            <div style="font-size:2.5rem; margin-bottom:.75rem;">📢</div>
+            <div style="font-size:.9rem;">No announcements yet.</div>
+        </div>
+    }
+    else
+    {
+        @foreach (var item in Model.Announcements.OrderByDescending(a => a.PublishedAt))
+        {
+            var catBadge = item.Category switch {
+                "Urgent"   => "badge-red",
+                "Academic" => "badge-blue",
+                "Event"    => "badge-green",
+                _          => "badge-purple"
+            };
+            var catIcon = item.Category switch {
+                "Urgent"   => "🚨",
+                "Academic" => "🎓",
+                "Event"    => "🎉",
+                _          => "📌"
+            };
+
+            <div class="announcement-card @item.Category.ToLower()">
+                <div style="display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:.5rem; gap:1rem;">
+                    <div style="display:flex; align-items:center; gap:.6rem; flex:1;">
+                        <span style="font-size:1.1rem;">@catIcon</span>
+                        <div>
+                            <div style="font-weight:600; font-size:.95rem;">@item.Title</div>
+                            @if (item.CourseId.HasValue && item.Course != null)
+                            {
+                                <div style="font-size:.72rem; color:var(--accent); margin-top:2px;">@item.Course.Code — @item.Course.Name</div>
+                            }
+                        </div>
+                    </div>
+                    <span class="badge @catBadge" style="flex-shrink:0;">@item.Category</span>
+                </div>
+
+                <div style="font-size:.875rem; color:var(--text-muted); line-height:1.5; margin-bottom:.75rem; padding-left:1.7rem;">
+                    @item.Content
+                </div>
+
+                <div style="display:flex; align-items:center; justify-content:space-between; padding-left:1.7rem; font-size:.75rem; color:var(--text-muted);">
+                    <span>By <strong style="color:var(--text);">@item.AuthorName</strong></span>
+                    <span>@item.PublishedAt.ToString("MMM dd, yyyy · h:mm tt")</span>
+                </div>
+            </div>
+        }
+    }
+</div>

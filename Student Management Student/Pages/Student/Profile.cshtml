@@ -1,0 +1,119 @@
+@page
+@model Student_Management_Student.Pages.Student.ProfileModel
+@{
+    ViewData["Title"] = "My Profile";
+    ViewData["ActivePage"] = "Profile";
+    Layout = "/Pages/Student/_StudentLayout.cshtml";
+}
+
+<!-- Stats row -->
+<div class="stat-grid">
+    <div class="stat-chip">
+        <div class="stat-icon purple">👤</div>
+        <div>
+            <div class="stat-value">@Model.CoursesCount</div>
+            <div class="stat-label">Enrolled Courses</div>
+        </div>
+    </div>
+    <div class="stat-chip">
+        <div class="stat-icon green">🎯</div>
+        <div>
+            <div class="stat-value">@Model.Gpa.ToString("F2")</div>
+            <div class="stat-label">Current GPA</div>
+        </div>
+    </div>
+    <div class="stat-chip">
+        <div class="stat-icon cyan">📅</div>
+        <div>
+            <div class="stat-value">@Model.AttendanceRate.ToString("0")%</div>
+            <div class="stat-label">Attendance Rate</div>
+        </div>
+    </div>
+    <div class="stat-chip">
+        <div class="stat-icon amber">⭐</div>
+        <div>
+            <div class="stat-value">@Model.TotalCredits</div>
+            <div class="stat-label">Total Credits</div>
+        </div>
+    </div>
+</div>
+
+<!-- Profile card -->
+<div class="card">
+    <div class="card-header-row">
+        <h2 class="card-title">Personal Information</h2>
+        <span class="badge badge-green">Active</span>
+    </div>
+
+    <div style="display:grid; grid-template-columns: auto 1fr; gap: 2rem; align-items: start;">
+        <!-- Avatar -->
+        <div style="text-align:center;">
+            <div style="width:96px; height:96px; background: linear-gradient(135deg, #4f46e5, #06b6d4);
+                        border-radius: 50%; display:flex; align-items:center; justify-content:center;
+                        font-size:2rem; font-weight:700; color:white; margin:0 auto;
+                        box-shadow: 0 8px 24px rgba(79,70,229,0.35);">
+                @Model.Initials
+            </div>
+            <div style="margin-top:0.75rem; font-weight:600; font-size:1rem;">@Model.CurrentUser?.FullName</div>
+            <div style="color:var(--text-muted); font-size:0.8rem; margin-top:0.2rem;">Student</div>
+        </div>
+
+        <!-- Info grid -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div>
+                <div style="font-size:0.72rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:.05em; margin-bottom:.3rem;">First Name</div>
+                <div style="font-weight:500;">@Model.CurrentUser?.FirstName</div>
+            </div>
+            <div>
+                <div style="font-size:0.72rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:.05em; margin-bottom:.3rem;">Last Name</div>
+                <div style="font-weight:500;">@Model.CurrentUser?.LastName</div>
+            </div>
+            <div>
+                <div style="font-size:0.72rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:.05em; margin-bottom:.3rem;">Email Address</div>
+                <div style="font-weight:500;">@Model.CurrentUser?.Email</div>
+            </div>
+            <div>
+                <div style="font-size:0.72rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:.05em; margin-bottom:.3rem;">Date of Birth</div>
+                <div style="font-weight:500;">@Model.CurrentUser?.DateOfBirth.ToString("MMMM dd, yyyy")</div>
+            </div>
+            <div>
+                <div style="font-size:0.72rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:.05em; margin-bottom:.3rem;">Phone</div>
+                <div style="font-weight:500;">@(Model.CurrentUser?.PhoneNumber ?? "—")</div>
+            </div>
+            <div>
+                <div style="font-size:0.72rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:.05em; margin-bottom:.3rem;">Member Since</div>
+                <div style="font-weight:500;">@Model.CurrentUser?.CreatedAt.ToString("MMMM yyyy")</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Academic summary -->
+<div class="card">
+    <div class="card-header-row">
+        <h2 class="card-title">Academic Summary</h2>
+    </div>
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px,1fr)); gap:1rem;">
+        <div style="background:var(--surface-2); border-radius:12px; padding:1rem;">
+            <div style="font-size:0.75rem; color:var(--text-muted); margin-bottom:.5rem;">GPA Progress</div>
+            <div style="font-size:1.4rem; font-weight:700; color:#10b981;">@Model.Gpa.ToString("F2") / 4.00</div>
+            <div class="progress-bar-wrap" style="margin-top:.5rem;">
+                <div class="progress-bar-fill fill-green" style="width:@((Model.Gpa / 4.0 * 100).ToString("F0"))%"></div>
+            </div>
+        </div>
+        <div style="background:var(--surface-2); border-radius:12px; padding:1rem;">
+            <div style="font-size:0.75rem; color:var(--text-muted); margin-bottom:.5rem;">Attendance</div>
+            <div style="font-size:1.4rem; font-weight:700; color:#06b6d4;">@Model.AttendanceRate.ToString("0")%</div>
+            <div class="progress-bar-wrap" style="margin-top:.5rem;">
+                <div class="progress-bar-fill fill-blue" style="width:@Model.AttendanceRate.ToString("F0")%"></div>
+            </div>
+        </div>
+        <div style="background:var(--surface-2); border-radius:12px; padding:1rem;">
+            <div style="font-size:0.75rem; color:var(--text-muted); margin-bottom:.5rem;">Credits Completed</div>
+            <div style="font-size:1.4rem; font-weight:700; color:#f59e0b;">@Model.TotalCredits / 120</div>
+            <div class="progress-bar-wrap" style="margin-top:.5rem;">
+                <div class="progress-bar-fill fill-amber" style="width:@((Math.Min(Model.TotalCredits, 120) / 120.0 * 100).ToString("F0"))%"></div>
+            </div>
+        </div>
+    </div>
+</div>

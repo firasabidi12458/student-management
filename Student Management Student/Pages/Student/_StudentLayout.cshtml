@@ -1,0 +1,458 @@
+@using Microsoft.AspNetCore.Identity
+@using StudentManagementSystem.Models
+@inject SignInManager<AppUser> SignInManager
+@inject UserManager<AppUser> UserManager
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Student Portal</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-dark: #3730a3;
+            --primary-light: #818cf8;
+            --accent: #06b6d4;
+            --accent-green: #10b981;
+            --accent-amber: #f59e0b;
+            --accent-red: #ef4444;
+            --bg: #0f172a;
+            --surface: #1e293b;
+            --surface-2: #273349;
+            --surface-3: #1a2744;
+            --border: rgba(255,255,255,0.07);
+            --text: #f1f5f9;
+            --text-muted: #94a3b8;
+            --sidebar-w: 260px;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+        }
+
+        /* ── Sidebar ── */
+        .sidebar {
+            width: var(--sidebar-w);
+            min-height: 100vh;
+            background: var(--surface);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            top: 0; left: 0;
+            z-index: 100;
+            transition: transform 0.3s ease;
+        }
+
+        .sidebar-logo {
+            padding: 1.5rem 1.5rem 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .sidebar-logo .brand {
+            font-size: 1rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary-light), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .sidebar-logo .subtitle {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+
+        .user-card {
+            padding: 1.25rem 1.5rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .user-avatar {
+            width: 42px;
+            height: 42px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: white;
+            flex-shrink: 0;
+            box-shadow: 0 4px 12px rgba(79,70,229,0.3);
+        }
+
+        .user-info .name {
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .user-info .role {
+            font-size: 0.72rem;
+            color: var(--accent-green);
+            font-weight: 500;
+            margin-top: 1px;
+        }
+
+        .nav-section {
+            padding: 1rem 0;
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .nav-label {
+            padding: 0 1.5rem;
+            font-size: 0.68rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            margin-bottom: 0.5rem;
+            margin-top: 0.75rem;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.6rem 1.5rem;
+            margin: 0.1rem 0.75rem;
+            border-radius: 10px;
+            text-decoration: none;
+            color: var(--text-muted);
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: background 0.15s, color 0.15s;
+            cursor: pointer;
+        }
+
+        .nav-item:hover {
+            background: rgba(255,255,255,0.05);
+            color: var(--text);
+        }
+
+        .nav-item.active {
+            background: rgba(79,70,229,0.15);
+            color: var(--primary-light);
+            border: 1px solid rgba(79,70,229,0.2);
+        }
+
+        .nav-item .icon {
+            font-size: 1.1rem;
+            width: 22px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        .sidebar-footer {
+            padding: 1rem 0.75rem;
+            border-top: 1px solid var(--border);
+        }
+
+        .logout-btn {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.6rem 0.75rem;
+            border-radius: 10px;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 0.875rem;
+            font-weight: 500;
+            font-family: 'Inter', sans-serif;
+            cursor: pointer;
+            transition: background 0.15s, color 0.15s;
+        }
+
+        .logout-btn:hover {
+            background: rgba(239,68,68,0.1);
+            color: #f87171;
+        }
+
+        /* ── Main content ── */
+        .main-content {
+            margin-left: var(--sidebar-w);
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .topbar {
+            padding: 1rem 2rem;
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+
+        .topbar-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .topbar-date {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .page-body {
+            padding: 2rem;
+            flex: 1;
+        }
+
+        /* ── Cards ── */
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .card-header-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.25rem;
+        }
+
+        .card-title {
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        /* ── Stat chips ── */
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .stat-chip {
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .stat-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            flex-shrink: 0;
+        }
+
+        .stat-icon.purple { background: rgba(79,70,229,0.2); }
+        .stat-icon.cyan   { background: rgba(6,182,212,0.2); }
+        .stat-icon.green  { background: rgba(16,185,129,0.2); }
+        .stat-icon.amber  { background: rgba(245,158,11,0.2); }
+        .stat-icon.red    { background: rgba(239,68,68,0.15); }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            line-height: 1;
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 3px;
+        }
+
+        /* ── Badge pills ── */
+        .badge {
+            padding: 0.2rem 0.6rem;
+            border-radius: 20px;
+            font-size: 0.72rem;
+            font-weight: 600;
+        }
+
+        .badge-green  { background: rgba(16,185,129,0.15); color: #34d399; }
+        .badge-red    { background: rgba(239,68,68,0.15);  color: #f87171; }
+        .badge-amber  { background: rgba(245,158,11,0.15); color: #fbbf24; }
+        .badge-blue   { background: rgba(79,70,229,0.15);  color: #a5b4fc; }
+        .badge-purple { background: rgba(139,92,246,0.15); color: #c4b5fd; }
+        .badge-cyan   { background: rgba(6,182,212,0.15);  color: #67e8f9; }
+
+        /* ── Table ── */
+        .data-table { width: 100%; border-collapse: collapse; }
+        .data-table th {
+            font-size: 0.72rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            padding: 0.6rem 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+        .data-table td {
+            padding: 0.8rem 1rem;
+            font-size: 0.875rem;
+            border-bottom: 1px solid rgba(255,255,255,0.04);
+        }
+        .data-table tr:last-child td { border-bottom: none; }
+        .data-table tr:hover td { background: rgba(255,255,255,0.02); }
+
+        /* ── Progress bar ── */
+        .progress-bar-wrap {
+            height: 6px;
+            background: rgba(255,255,255,0.08);
+            border-radius: 3px;
+            overflow: hidden;
+            margin-top: 4px;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            border-radius: 3px;
+            transition: width 0.6s ease;
+        }
+
+        .fill-green  { background: linear-gradient(90deg, #10b981, #34d399); }
+        .fill-amber  { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+        .fill-red    { background: linear-gradient(90deg, #ef4444, #f87171); }
+        .fill-blue   { background: linear-gradient(90deg, #4f46e5, #818cf8); }
+
+        /* ── Announcement cards ── */
+        .announcement-card {
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1rem 1.25rem;
+            margin-bottom: 0.75rem;
+            transition: border-color 0.2s;
+            border-left: 3px solid transparent;
+        }
+        .announcement-card.urgent { border-left-color: #ef4444; }
+        .announcement-card.academic { border-left-color: #4f46e5; }
+        .announcement-card.event   { border-left-color: #10b981; }
+        .announcement-card.general { border-left-color: #94a3b8; }
+
+        /* ── Mobile hamburger ── */
+        .hamburger {
+            display: none;
+            background: none;
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 0.4rem 0.6rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+
+        @@media (max-width: 768px) {
+            .sidebar { transform: translateX(-100%); }
+            .sidebar.open { transform: translateX(0); }
+            .main-content { margin-left: 0; }
+            .hamburger { display: block; }
+            .page-body { padding: 1rem; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <nav class="sidebar" id="sidebar">
+        <div class="sidebar-logo">
+            <div class="brand">🎓 Student Portal</div>
+            <div class="subtitle">Student Management System</div>
+        </div>
+
+        @{
+            var me = await UserManager.GetUserAsync(User);
+            var myInitials = ((me?.FirstName?.Length > 0 ? me.FirstName[0].ToString() : "") +
+                              (me?.LastName?.Length  > 0 ? me.LastName[0].ToString()  : "")).ToUpper();
+            var activePage = ViewData["ActivePage"]?.ToString() ?? "";
+        }
+
+        <div class="user-card">
+            <div class="user-avatar">@myInitials</div>
+            <div class="user-info">
+                <div class="name">@me?.FullName</div>
+                <div class="role">● Student</div>
+            </div>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-label">My Dashboard</div>
+
+            <a class="nav-item @(activePage == "Profile"    ? "active" : "")" asp-page="/Student/Profile">
+                <span class="icon">👤</span> My Profile
+            </a>
+            <a class="nav-item @(activePage == "Courses"    ? "active" : "")" asp-page="/Student/Courses">
+                <span class="icon">📚</span> My Courses
+            </a>
+            <a class="nav-item @(activePage == "Grades"     ? "active" : "")" asp-page="/Student/Grades">
+                <span class="icon">📊</span> My Grades
+            </a>
+            <a class="nav-item @(activePage == "Attendance" ? "active" : "")" asp-page="/Student/Attendance">
+                <span class="icon">📅</span> My Attendance
+            </a>
+            <a class="nav-item @(activePage == "Announcements" ? "active" : "")" asp-page="/Student/Announcements">
+                <span class="icon">📢</span> Announcements
+            </a>
+        </div>
+
+        <div class="sidebar-footer">
+            <form method="post" asp-page="/Account/Logout">
+                <button type="submit" class="logout-btn">
+                    <span>🚪</span> Sign Out
+                </button>
+            </form>
+        </div>
+    </nav>
+
+    <!-- Main content -->
+    <div class="main-content">
+        <div class="topbar">
+            <div style="display:flex; align-items:center; gap:1rem;">
+                <button class="hamburger" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+                <span class="topbar-title">@ViewData["Title"]</span>
+            </div>
+            <div class="topbar-date">@DateTime.Now.ToString("dddd, MMMM dd yyyy")</div>
+        </div>
+
+        <div class="page-body">
+            @RenderBody()
+        </div>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
