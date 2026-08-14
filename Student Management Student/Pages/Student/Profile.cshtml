@@ -42,7 +42,9 @@
 <div class="card">
     <div class="card-header-row">
         <h2 class="card-title">Personal Information</h2>
-        <span class="badge badge-green">Active</span>
+        <a href="/Student/EditProfile" class="badge badge-blue" style="text-decoration: none; cursor: pointer;">
+            ✏️ Edit Profile
+        </a>
     </div>
 
     <div style="display:grid; grid-template-columns: auto 1fr; gap: 2rem; align-items: start;">
@@ -78,7 +80,7 @@
             </div>
             <div>
                 <div style="font-size:0.72rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:.05em; margin-bottom:.3rem;">Phone</div>
-                <div style="font-weight:500;">@(Model.CurrentUser?.PhoneNumber ?? "—")</div>
+                <div style="font-weight:500;">@(Model.StudentRecord?.Phone ?? "—")</div>
             </div>
             <div>
                 <div style="font-size:0.72rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:.05em; margin-bottom:.3rem;">Member Since</div>
