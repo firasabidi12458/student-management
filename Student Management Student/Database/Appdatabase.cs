@@ -16,6 +16,7 @@ namespace CRUDWithRazorPages.DAL
         public virtual DbSet<Grade> Grades { get; set; }
         public virtual DbSet<Attendance> Attendances { get; set; }
         public virtual DbSet<Announcement> Announcements { get; set; }
+        public virtual DbSet<ClassSchedule> ClassSchedules { get; set; }
     }
 }
 
