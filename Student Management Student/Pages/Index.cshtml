@@ -1,10 +1,456 @@
-﻿@page
+@page
 @model IndexModel
+@using Microsoft.AspNetCore.Identity
+@using StudentManagementSystem.Models
+@inject SignInManager<AppUser> SignInManager
 @{
-    ViewData["Title"] = "Home page";
+    ViewData["Title"] = "Welcome";
+    Layout = null;
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Student Management - Sign In</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bs-body-font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Animated background orbs */
+        body::before,
+        body::after {
+            content: '';
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.4;
+            z-index: 0;
+            animation: float 8s ease-in-out infinite;
+        }
+
+        body::before {
+            width: 400px;
+            height: 400px;
+            background: rgba(79, 70, 229, 0.3);
+            top: -100px;
+            left: -100px;
+        }
+
+        body::after {
+            width: 350px;
+            height: 350px;
+            background: rgba(6, 182, 212, 0.25);
+            bottom: -80px;
+            right: -80px;
+            animation-delay: -4s;
+        }
+
+        @@keyframes float {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(30px, -30px) scale(1.05); }
+        }
+
+        .auth-wrapper {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 460px;
+            padding: 1rem;
+        }
+
+        .auth-card {
+            background: rgba(30, 41, 59, 0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 1.25rem;
+            padding: 2.5rem;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.5);
+            animation: slideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @@keyframes slideUp {
+            from { opacity: 0; transform: translateY(24px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Brand header */
+        .brand-header {
+            text-align: center;
+            margin-bottom: 1.75rem;
+        }
+
+        .brand-icon {
+            width: 64px;
+            height: 64px;
+            background: linear-gradient(135deg, #4f46e5, #06b6d4);
+            border-radius: 1rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.75rem;
+            margin-bottom: 0.75rem;
+            box-shadow: 0 8px 32px rgba(79, 70, 229, 0.35);
+        }
+
+        .brand-header h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #818cf8, #06b6d4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.25rem;
+        }
+
+        .brand-header p {
+            color: #94a3b8;
+            font-size: 0.875rem;
+            margin: 0;
+        }
+
+        /* Bootstrap Nav Tabs Override */
+        .nav-tabs {
+            border-bottom: 2px solid rgba(255, 255, 255, 0.06);
+            margin-bottom: 1.5rem;
+        }
+
+        .nav-tabs .nav-link {
+            border: none;
+            color: #64748b;
+            font-weight: 500;
+            font-size: 0.9rem;
+            padding: 0.6rem 1.25rem;
+            border-radius: 0.5rem 0.5rem 0 0;
+            transition: color 0.2s, background 0.2s;
+            position: relative;
+        }
+
+        .nav-tabs .nav-link:hover {
+            color: #cbd5e1;
+            background: rgba(255, 255, 255, 0.03);
+            border-color: transparent;
+        }
+
+        .nav-tabs .nav-link.active {
+            background: transparent;
+            color: #818cf8;
+            border-color: transparent;
+            font-weight: 600;
+        }
+
+        .nav-tabs .nav-link.active::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0.5rem;
+            right: 0.5rem;
+            height: 2px;
+            background: linear-gradient(90deg, #4f46e5, #06b6d4);
+            border-radius: 2px;
+        }
+
+        /* Form styles */
+        .form-label {
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.35rem;
+        }
+
+        .form-control {
+            background: rgba(39, 51, 73, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 0.625rem;
+            color: #f1f5f9;
+            padding: 0.7rem 1rem;
+            font-size: 0.9rem;
+            font-family: 'Inter', sans-serif;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .form-control:focus {
+            background: rgba(39, 51, 73, 0.9);
+            border-color: #4f46e5;
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.2);
+            color: #f1f5f9;
+        }
+
+        .form-control::placeholder {
+            color: #64748b;
+        }
+
+        .form-check-input {
+            background-color: rgba(39, 51, 73, 0.8);
+            border-color: rgba(255, 255, 255, 0.15);
+        }
+
+        .form-check-input:checked {
+            background-color: #4f46e5;
+            border-color: #4f46e5;
+        }
+
+        .form-check-label {
+            color: #94a3b8;
+            font-size: 0.85rem;
+        }
+
+        .btn-auth {
+            width: 100%;
+            padding: 0.75rem;
+            background: linear-gradient(135deg, #4f46e5, #3730a3);
+            color: white;
+            border: none;
+            border-radius: 0.625rem;
+            font-size: 0.95rem;
+            font-weight: 600;
+            font-family: 'Inter', sans-serif;
+            cursor: pointer;
+            transition: transform 0.15s, box-shadow 0.15s;
+            box-shadow: 0 4px 16px rgba(79, 70, 229, 0.35);
+            margin-top: 0.5rem;
+        }
+
+        .btn-auth:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 24px rgba(79, 70, 229, 0.45);
+            color: white;
+        }
+
+        .btn-auth:active {
+            transform: translateY(0);
+        }
+
+        .text-validation {
+            color: #f87171;
+            font-size: 0.78rem;
+            margin-top: 0.25rem;
+        }
+
+        .alert-validation {
+            background: rgba(248, 113, 113, 0.1);
+            border: 1px solid rgba(248, 113, 113, 0.25);
+            color: #f87171;
+            border-radius: 0.625rem;
+            font-size: 0.85rem;
+        }
+
+        .input-group-text {
+            background: rgba(39, 51, 73, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            color: #64748b;
+            border-right: none;
+        }
+
+        .input-group .form-control {
+            border-left: none;
+        }
+
+        .input-group:focus-within .input-group-text {
+            border-color: #4f46e5;
+        }
+
+        /* Success message */
+        .alert-auth-success {
+            background: rgba(52, 211, 153, 0.1);
+            border: 1px solid rgba(52, 211, 153, 0.25);
+            color: #34d399;
+            border-radius: 0.625rem;
+            font-size: 0.85rem;
+        }
+
+        /* Footer */
+        .auth-footer {
+            text-align: center;
+            margin-top: 1.5rem;
+            color: #475569;
+            font-size: 0.8rem;
+        }
+
+        .auth-footer a {
+            color: #64748b;
+            text-decoration: none;
+        }
+
+        .auth-footer a:hover {
+            color: #94a3b8;
+        }
+    </style>
+</head>
+<body>
+    <div class="auth-wrapper">
+        <div class="auth-card">
+            <!-- Brand -->
+            <div class="brand-header">
+                <div class="brand-icon">🎓</div>
+                <h1>Student Management</h1>
+                <p>Sign in or create an account to continue</p>
+            </div>
+
+            <!-- Validation Errors -->
+            @if (Model.ErrorMessages.Any())
+            {
+                <div class="alert alert-validation mb-3 p-3">
+                    <ul class="mb-0 ps-3">
+                        @foreach (var error in Model.ErrorMessages)
+                        {
+                            <li>@error</li>
+                        }
+                    </ul>
+                </div>
+            }
+
+            @if (!string.IsNullOrEmpty(Model.SuccessMessage))
+            {
+                <div class="alert alert-auth-success mb-3 p-3">
+                    <i class="bi bi-check-circle me-1"></i> @Model.SuccessMessage
+                </div>
+            }
+
+            <!-- Bootstrap Tabs -->
+            <ul class="nav nav-tabs" id="authTabs" role="tablist">
+                <li class="nav-item flex-fill text-center" role="presentation">
+                    <button class="nav-link w-100 @(Model.ActiveTab == "login" ? "active" : "")"
+                            id="login-tab" data-bs-toggle="tab" data-bs-target="#login-pane"
+                            type="button" role="tab" aria-controls="login-pane"
+                            aria-selected="@(Model.ActiveTab == "login" ? "true" : "false")">
+                        <i class="bi bi-box-arrow-in-right me-1"></i> Sign In
+                    </button>
+                </li>
+                <li class="nav-item flex-fill text-center" role="presentation">
+                    <button class="nav-link w-100 @(Model.ActiveTab == "register" ? "active" : "")"
+                            id="register-tab" data-bs-toggle="tab" data-bs-target="#register-pane"
+                            type="button" role="tab" aria-controls="register-pane"
+                            aria-selected="@(Model.ActiveTab == "register" ? "true" : "false")">
+                        <i class="bi bi-person-plus me-1"></i> Register
+                    </button>
+                </li>
+            </ul>
+
+            <!-- Tab Content -->
+            <div class="tab-content" id="authTabContent">
+
+                <!-- ==================== LOGIN TAB ==================== -->
+                <div class="tab-pane fade @(Model.ActiveTab == "login" ? "show active" : "")"
+                     id="login-pane" role="tabpanel" aria-labelledby="login-tab">
+                    <form method="post" asp-page-handler="Login">
+                        <div class="mb-3">
+                            <label for="loginEmail" class="form-label">Email Address</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                                <input type="email" class="form-control" id="loginEmail"
+                                       name="LoginEmail" value="@Model.LoginEmail"
+                                       placeholder="your@email.com" required autocomplete="username" />
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="loginPassword" class="form-label">Password</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                                <input type="password" class="form-control" id="loginPassword"
+                                       name="LoginPassword" placeholder="••••••••" required autocomplete="current-password" />
+                            </div>
+                        </div>
+
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="checkbox" id="rememberMe" name="RememberMe" value="true">
+                            <label class="form-check-label" for="rememberMe">Remember me</label>
+                        </div>
+
+                        <button type="submit" class="btn btn-auth">
+                            <i class="bi bi-box-arrow-in-right me-1"></i> Sign In
+                        </button>
+                    </form>
+                </div>
+
+                <!-- ==================== REGISTER TAB ==================== -->
+                <div class="tab-pane fade @(Model.ActiveTab == "register" ? "show active" : "")"
+                     id="register-pane" role="tabpanel" aria-labelledby="register-tab">
+                    <form method="post" asp-page-handler="Register">
+                        <div class="row g-3 mb-3">
+                            <div class="col-6">
+                                <label for="regFirstName" class="form-label">First Name</label>
+                                <input type="text" class="form-control" id="regFirstName"
+                                       name="RegFirstName" value="@Model.RegFirstName"
+                                       placeholder="John" required />
+                            </div>
+                            <div class="col-6">
+                                <label for="regLastName" class="form-label">Last Name</label>
+                                <input type="text" class="form-control" id="regLastName"
+                                       name="RegLastName" value="@Model.RegLastName"
+                                       placeholder="Doe" required />
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="regEmail" class="form-label">Email Address</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                                <input type="email" class="form-control" id="regEmail"
+                                       name="RegEmail" value="@Model.RegEmail"
+                                       placeholder="john.doe@example.com" required />
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="regDob" class="form-label">Date of Birth</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-calendar3"></i></span>
+                                <input type="date" class="form-control" id="regDob"
+                                       name="RegDateOfBirth" value="@(Model.RegDateOfBirth?.ToString("yyyy-MM-dd"))" required />
+                            </div>
+                        </div>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-6">
+                                <label for="regPassword" class="form-label">Password</label>
+                                <input type="password" class="form-control" id="regPassword"
+                                       name="RegPassword" placeholder="••••••••" required minlength="6" />
+                            </div>
+                            <div class="col-6">
+                                <label for="regConfirmPwd" class="form-label">Confirm</label>
+                                <input type="password" class="form-control" id="regConfirmPwd"
+                                       name="RegConfirmPassword" placeholder="••••••••" required minlength="6" />
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-auth">
+                            <i class="bi bi-person-plus me-1"></i> Create Account
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="auth-footer">
+            &copy; @DateTime.Now.Year Student Management System &middot;
+            <a href="/Privacy">Privacy</a>
+        </div>
+    </div>
+
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -83,8 +83,9 @@ namespace Student_Management_Student.Pages.Account
 
             if (result.Succeeded)
             {
+                await _userManager.AddToRoleAsync(user, "Student");
                 await _signInManager.SignInAsync(user, isPersistent: false);
-                return RedirectToPage("/Student/Profile");
+                return RedirectToPage("/Dashboard");
             }
 
             foreach (var error in result.Errors)

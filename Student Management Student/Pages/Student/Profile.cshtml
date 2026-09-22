@@ -1,36 +1,36 @@
-@page
+﻿@page
 @model Student_Management_Student.Pages.Student.ProfileModel
 @{
     ViewData["Title"] = "My Profile";
     ViewData["ActivePage"] = "Profile";
-    Layout = "/Pages/Student/_StudentLayout.cshtml";
+    Layout = "/Pages/Shared/_MainLayout.cshtml";
 }
 
 <!-- Stats row -->
 <div class="stat-grid">
     <div class="stat-chip">
-        <div class="stat-icon purple">👤</div>
+        <div class="stat-icon purple">ðŸ‘¤</div>
         <div>
             <div class="stat-value">@Model.CoursesCount</div>
             <div class="stat-label">Enrolled Courses</div>
         </div>
     </div>
     <div class="stat-chip">
-        <div class="stat-icon green">🎯</div>
+        <div class="stat-icon green">ðŸŽ¯</div>
         <div>
             <div class="stat-value">@Model.Gpa.ToString("F2")</div>
             <div class="stat-label">Current GPA</div>
         </div>
     </div>
     <div class="stat-chip">
-        <div class="stat-icon cyan">📅</div>
+        <div class="stat-icon cyan">ðŸ“…</div>
         <div>
             <div class="stat-value">@Model.AttendanceRate.ToString("0")%</div>
             <div class="stat-label">Attendance Rate</div>
         </div>
     </div>
     <div class="stat-chip">
-        <div class="stat-icon amber">⭐</div>
+        <div class="stat-icon amber">â­</div>
         <div>
             <div class="stat-value">@Model.TotalCredits</div>
             <div class="stat-label">Total Credits</div>
@@ -43,7 +43,7 @@
     <div class="card-header-row">
         <h2 class="card-title">Personal Information</h2>
         <a href="/Student/EditProfile" class="badge badge-blue" style="text-decoration: none; cursor: pointer;">
-            ✏️ Edit Profile
+            âœï¸ Edit Profile
         </a>
     </div>
 
@@ -80,7 +80,7 @@
             </div>
             <div>
                 <div style="font-size:0.72rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:.05em; margin-bottom:.3rem;">Phone</div>
-                <div style="font-weight:500;">@(Model.StudentRecord?.Phone ?? "—")</div>
+                <div style="font-weight:500;">@(Model.CurrentUser?.PhoneNumber ?? "—")</div>
             </div>
             <div>
                 <div style="font-size:0.72rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:.05em; margin-bottom:.3rem;">Member Since</div>

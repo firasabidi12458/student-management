@@ -21,7 +21,6 @@ namespace Student_Management_Student.Pages.Student
         }
 
         public AppUser? CurrentUser { get; set; }
-        public StudentManagementSystem.Models.Student? StudentRecord { get; set; }
         public string Initials { get; set; } = string.Empty;
         public int CoursesCount { get; set; }
         public double Gpa { get; set; }
@@ -32,14 +31,10 @@ namespace Student_Management_Student.Pages.Student
         {
             CurrentUser = await _userManager.GetUserAsync(User);
             if (CurrentUser == null)
-                return RedirectToPage("/Account/Login");
+                return RedirectToPage("/Index");
 
             Initials = ((CurrentUser.FirstName?.Length > 0 ? CurrentUser.FirstName[0].ToString() : "") +
                         (CurrentUser.LastName?.Length  > 0 ? CurrentUser.LastName[0].ToString()  : "")).ToUpper();
-
-            // Fetch Student record from Students table
-            StudentRecord = await _db.Students
-                .FirstOrDefaultAsync(s => s.Email == CurrentUser.Email);
 
             var enrollments = await _db.StudentCourses
                 .Include(sc => sc.Course)

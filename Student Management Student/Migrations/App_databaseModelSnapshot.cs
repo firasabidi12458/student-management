@@ -315,6 +315,85 @@ namespace Student_Management_Student.Migrations
                     b.ToTable("Attendances");
                 });
 
+            modelBuilder.Entity("StudentManagementSystem.Models.AuditLog", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Changes")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("EntityId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("EntityName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("Timestamp")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UserId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("UserName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("AuditLogs");
+                });
+
+            modelBuilder.Entity("StudentManagementSystem.Models.BackupSettings", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("BackupDayOfMonth")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("BackupDayOfWeek")
+                        .HasColumnType("int");
+
+                    b.Property<string>("BackupPath")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<TimeSpan>("BackupTime")
+                        .HasColumnType("time");
+
+                    b.Property<bool>("Enabled")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Frequency")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("LastBackupAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("LastBackupMessage")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("LastBackupStatus")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("BackupSettings");
+                });
+
             modelBuilder.Entity("StudentManagementSystem.Models.ClassSchedule", b =>
                 {
                     b.Property<int>("Id")
@@ -445,6 +524,55 @@ namespace Student_Management_Student.Migrations
                     b.ToTable("Grades");
                 });
 
+            modelBuilder.Entity("StudentManagementSystem.Models.Permission", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("DisplayName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Permissions");
+                });
+
+            modelBuilder.Entity("StudentManagementSystem.Models.RolePermission", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("PermissionId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("RoleId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PermissionId");
+
+                    b.HasIndex("RoleId");
+
+                    b.ToTable("RolePermissions");
+                });
+
             modelBuilder.Entity("StudentManagementSystem.Models.Student", b =>
                 {
                     b.Property<int>("Id")
@@ -475,6 +603,10 @@ namespace Student_Management_Student.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Phone")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("PhoneNumber")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
@@ -575,7 +707,7 @@ namespace Student_Management_Student.Migrations
             modelBuilder.Entity("StudentManagementSystem.Models.Announcement", b =>
                 {
                     b.HasOne("StudentManagementSystem.Models.Course", "Course")
-                        .WithMany()
+                        .WithMany("Announcements")
                         .HasForeignKey("CourseId");
 
                     b.Navigation("Course");
@@ -584,7 +716,7 @@ namespace Student_Management_Student.Migrations
             modelBuilder.Entity("StudentManagementSystem.Models.Attendance", b =>
                 {
                     b.HasOne("StudentManagementSystem.Models.Course", "Course")
-                        .WithMany()
+                        .WithMany("Attendances")
                         .HasForeignKey("CourseId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -603,7 +735,7 @@ namespace Student_Management_Student.Migrations
             modelBuilder.Entity("StudentManagementSystem.Models.ClassSchedule", b =>
                 {
                     b.HasOne("StudentManagementSystem.Models.Course", "Course")
-                        .WithMany()
+                        .WithMany("ClassSchedules")
                         .HasForeignKey("CourseId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -614,7 +746,7 @@ namespace Student_Management_Student.Migrations
             modelBuilder.Entity("StudentManagementSystem.Models.Grade", b =>
                 {
                     b.HasOne("StudentManagementSystem.Models.Course", "Course")
-                        .WithMany()
+                        .WithMany("Grades")
                         .HasForeignKey("CourseId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -630,10 +762,29 @@ namespace Student_Management_Student.Migrations
                     b.Navigation("Student");
                 });
 
+            modelBuilder.Entity("StudentManagementSystem.Models.RolePermission", b =>
+                {
+                    b.HasOne("StudentManagementSystem.Models.Permission", "Permission")
+                        .WithMany("RolePermissions")
+                        .HasForeignKey("PermissionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole", "Role")
+                        .WithMany()
+                        .HasForeignKey("RoleId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Permission");
+
+                    b.Navigation("Role");
+                });
+
             modelBuilder.Entity("StudentManagementSystem.Models.StudentCourse", b =>
                 {
                     b.HasOne("StudentManagementSystem.Models.Course", "Course")
-                        .WithMany()
+                        .WithMany("StudentCourses")
                         .HasForeignKey("CourseId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -647,6 +798,24 @@ namespace Student_Management_Student.Migrations
                     b.Navigation("Course");
 
                     b.Navigation("Student");
+                });
+
+            modelBuilder.Entity("StudentManagementSystem.Models.Course", b =>
+                {
+                    b.Navigation("Announcements");
+
+                    b.Navigation("Attendances");
+
+                    b.Navigation("ClassSchedules");
+
+                    b.Navigation("Grades");
+
+                    b.Navigation("StudentCourses");
+                });
+
+            modelBuilder.Entity("StudentManagementSystem.Models.Permission", b =>
+                {
+                    b.Navigation("RolePermissions");
                 });
 #pragma warning restore 612, 618
         }

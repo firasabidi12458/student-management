@@ -1,13 +1,9 @@
 namespace StudentManagementSystem.Models
 {
-    /// <summary>
-    /// Represents a course offering
-    /// </summary>
+   
     public class Course
     {
-        /// <summary>
-        /// Unique course identifier
-        /// </summary>
+       
         public int Id { get; set; }
 
         /// <summary>

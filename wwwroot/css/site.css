@@ -1,0 +1,7 @@
+.sidebar {
+    max-height: 100vh; /* Ensure it doesn't exceed the viewport height */
+    overflow: hidden; /* Prevent default scrolling */
+    position: fixed; /* Keep it fixed on the side */
+    width: 250px; /* Adjust width as needed */
+    background-color: #f8f9fa; /* Sidebar background color */
+}

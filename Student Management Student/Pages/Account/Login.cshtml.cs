@@ -9,10 +9,12 @@ namespace Student_Management_Student.Pages.Account
     public class LoginModel : PageModel
     {
         private readonly SignInManager<AppUser> _signInManager;
+        private readonly UserManager<AppUser> _userManager;
 
-        public LoginModel(SignInManager<AppUser> signInManager)
+        public LoginModel(SignInManager<AppUser> signInManager, UserManager<AppUser> userManager)
         {
             _signInManager = signInManager;
+            _userManager = userManager;
         }
 
         [BindProperty]
@@ -37,10 +39,10 @@ namespace Student_Management_Student.Pages.Account
             public bool RememberMe { get; set; }
         }
 
-        public IActionResult OnGet(string? returnUrl = null)
+        public async Task<IActionResult> OnGet(string? returnUrl = null)
         {
             if (User.Identity?.IsAuthenticated == true)
-                return RedirectToPage("/Index");
+                return await RedirectByRoleAsync();
 
             ReturnUrl = returnUrl;
             return Page();
@@ -63,7 +65,7 @@ namespace Student_Management_Student.Pages.Account
                 if (!string.IsNullOrEmpty(ReturnUrl) && Url.IsLocalUrl(ReturnUrl))
                     return Redirect(ReturnUrl);
 
-                return RedirectToPage("/Student/Profile");
+                return await RedirectByRoleAsync();
             }
 
             if (result.IsLockedOut)
@@ -74,6 +76,21 @@ namespace Student_Management_Student.Pages.Account
 
             ModelState.AddModelError(string.Empty, "Invalid email or password. Please try again.");
             return Page();
+        }
+
+        private async Task<IActionResult> RedirectByRoleAsync()
+        {
+            var user = await _userManager.GetUserAsync(User);
+            if (user == null)
+                return RedirectToPage("/Dashboard");
+
+            var roles = await _userManager.GetRolesAsync(user);
+            if (roles.Contains("Admin"))
+                return RedirectToPage("/Admin/Dashboard");
+            if (roles.Contains("Teacher"))
+                return RedirectToPage("/Teacher/Dashboard");
+
+            return RedirectToPage("/Dashboard");
         }
     }
 }

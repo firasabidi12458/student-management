@@ -1,35 +1,35 @@
-@page
+﻿@page
 @model Student_Management_Student.Pages.Student.AnnouncementsModel
 @{
     ViewData["Title"] = "Announcements";
     ViewData["ActivePage"] = "Announcements";
-    Layout = "/Pages/Student/_StudentLayout.cshtml";
+    Layout = "/Pages/Shared/_MainLayout.cshtml";
 }
 
 <div class="stat-grid">
     <div class="stat-chip">
-        <div class="stat-icon purple">📢</div>
+        <div class="stat-icon purple">ðŸ“¢</div>
         <div>
             <div class="stat-value">@Model.Announcements.Count</div>
             <div class="stat-label">Total</div>
         </div>
     </div>
     <div class="stat-chip">
-        <div class="stat-icon red">🚨</div>
+        <div class="stat-icon red">ðŸš¨</div>
         <div>
             <div class="stat-value">@Model.Announcements.Count(a => a.Category == "Urgent")</div>
             <div class="stat-label">Urgent</div>
         </div>
     </div>
     <div class="stat-chip">
-        <div class="stat-icon cyan">🎓</div>
+        <div class="stat-icon cyan">ðŸŽ“</div>
         <div>
             <div class="stat-value">@Model.Announcements.Count(a => a.Category == "Academic")</div>
             <div class="stat-label">Academic</div>
         </div>
     </div>
     <div class="stat-chip">
-        <div class="stat-icon green">🎉</div>
+        <div class="stat-icon green">ðŸŽ‰</div>
         <div>
             <div class="stat-value">@Model.Announcements.Count(a => a.Category == "Event")</div>
             <div class="stat-label">Events</div>
@@ -46,7 +46,7 @@
     @if (!Model.Announcements.Any())
     {
         <div style="text-align:center; padding:3rem 0; color:var(--text-muted);">
-            <div style="font-size:2.5rem; margin-bottom:.75rem;">📢</div>
+            <div style="font-size:2.5rem; margin-bottom:.75rem;">ðŸ“¢</div>
             <div style="font-size:.9rem;">No announcements yet.</div>
         </div>
     }
@@ -61,10 +61,10 @@
                 _          => "badge-purple"
             };
             var catIcon = item.Category switch {
-                "Urgent"   => "🚨",
-                "Academic" => "🎓",
-                "Event"    => "🎉",
-                _          => "📌"
+                "Urgent"   => "ðŸš¨",
+                "Academic" => "ðŸŽ“",
+                "Event"    => "ðŸŽ‰",
+                _          => "ðŸ“Œ"
             };
 
             <div class="announcement-card @item.Category.ToLower()">
@@ -75,7 +75,7 @@
                             <div style="font-weight:600; font-size:.95rem;">@item.Title</div>
                             @if (item.CourseId.HasValue && item.Course != null)
                             {
-                                <div style="font-size:.72rem; color:var(--accent); margin-top:2px;">@item.Course.Code — @item.Course.Name</div>
+                                <div style="font-size:.72rem; color:var(--accent); margin-top:2px;">@item.Course.Code â€” @item.Course.Name</div>
                             }
                         </div>
                     </div>
@@ -88,7 +88,7 @@
 
                 <div style="display:flex; align-items:center; justify-content:space-between; padding-left:1.7rem; font-size:.75rem; color:var(--text-muted);">
                     <span>By <strong style="color:var(--text);">@item.AuthorName</strong></span>
-                    <span>@item.PublishedAt.ToString("MMM dd, yyyy · h:mm tt")</span>
+                    <span>@item.PublishedAt.ToString("MMM dd, yyyy Â· h:mm tt")</span>
                 </div>
             </div>
         }

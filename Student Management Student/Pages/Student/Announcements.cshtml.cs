@@ -8,7 +8,7 @@ using StudentManagementSystem.Models;
 
 namespace Student_Management_Student.Pages.Student
 {
-    [Authorize]
+    [Authorize(Policy = "Permission:courses.view")]
     public class AnnouncementsModel : PageModel
     {
         private readonly UserManager<AppUser> _userManager;

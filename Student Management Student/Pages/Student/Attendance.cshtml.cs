@@ -8,7 +8,7 @@ using StudentManagementSystem.Models;
 
 namespace Student_Management_Student.Pages.Student
 {
-    [Authorize]
+    [Authorize(Policy = "Permission:attendance.view")]
     public class AttendanceModel : PageModel
     {
         private readonly UserManager<AppUser> _userManager;

@@ -129,3 +129,14 @@ PublishProfiles/
 # ================================
 
 docker-compose.override.yml
+AiOLog.txt/
+SQL2022-SSEI-Expr.exe
+SqlExpressMedia/
+dist/
+build/
+StudentManagement.spec
+.dotnet-hosting-8.0.30-win.exe
+Pages/
+Views/
+Startup.cs
+
