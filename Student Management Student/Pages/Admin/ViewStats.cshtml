@@ -1,0 +1,102 @@
+﻿@page
+@model Student_Management_Student.Pages.Admin.ViewStatsModel
+@{
+    ViewData["Title"] = "View Stats";
+    ViewData["ActivePage"] = "ViewStats";
+    Layout = "/Pages/Shared/_MainLayout.cshtml";
+}
+
+<div class="stat-grid">
+    <div class="stat-chip">
+        <div class="stat-icon amber">👥</div>
+        <div>
+            <div class="stat-value">@Model.TotalUsers</div>
+            <div class="stat-label">Total Users</div>
+        </div>
+    </div>
+    <div class="stat-chip">
+        <div class="stat-icon green">🎓</div>
+        <div>
+            <div class="stat-value">@Model.StudentCount</div>
+            <div class="stat-label">Students</div>
+        </div>
+    </div>
+    <div class="stat-chip">
+        <div class="stat-icon blue">👨‍🏫</div>
+        <div>
+            <div class="stat-value">@Model.TeacherCount</div>
+            <div class="stat-label">Teachers</div>
+        </div>
+    </div>
+    <div class="stat-chip">
+        <div class="stat-icon purple">🛡️</div>
+        <div>
+            <div class="stat-value">@Model.AdminCount</div>
+            <div class="stat-label">Administrators</div>
+        </div>
+    </div>
+</div>
+
+<div class="stat-grid">
+    <div class="stat-chip">
+        <div class="stat-icon amber">📚</div>
+        <div>
+            <div class="stat-value">@Model.CourseCount</div>
+            <div class="stat-label">Total Courses</div>
+        </div>
+    </div>
+    <div class="stat-chip">
+        <div class="stat-icon green">✅</div>
+        <div>
+            <div class="stat-value">@Model.ActiveCourses</div>
+            <div class="stat-label">Active Courses</div>
+        </div>
+    </div>
+    <div class="stat-chip">
+        <div class="stat-icon blue">ðŸ“</div>
+        <div>
+            <div class="stat-value">@Model.TotalEnrollments</div>
+            <div class="stat-label">Total Enrollments</div>
+        </div>
+    </div>
+</div>
+
+<div class="panel">
+    <div class="panel-title">📊 System Overview</div>
+    <div class="row g-4">
+        <div class="col-md-6">
+            <h6 class="text-muted mb-3">User Breakdown</h6>
+            <div class="mb--2 d-flex justify-content-between py-2 border-bottom" style="border-color: rgba(255,255,255,0.07) !important;">
+                <span>Students</span>
+                <strong>@Model.StudentCount</strong>
+            </div>
+            <div class="mb-2 d-flex justify-content-between py-2 border-bottom" style="border-color: rgba(255,255,255,0.07) !important;">
+                <span>Teachers</span>
+                <strong>@Model.TeacherCount</strong>
+            </div>
+            <div class="mb-2 d-flex justify-content-between py-2 border-bottom" style="border-color: rgba(255,255,255,0.07) !important;">
+                <span>Administrators</span>
+                <strong>@Model.AdminCount</strong>
+            </div>
+            <div class="d-flex justify-content-between py-2">
+                <span>Total</span>
+                <strong>@Model.TotalUsers</strong>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <h6 class="text-muted mb-3">Course Summary</h6>
+            <div class="mb-2 d-flex justify-content-between py-2 border-bottom" style="border-color: rgba(255,255,255,0.07) !important;">
+                <span>All Courses</span>
+                <strong>@Model.CourseCount</strong>
+            </div>
+            <div class="mb-2 d-flex justify-content-between py-2 border-bottom" style="border-color: rgba(255,255,255,0.07) !important;">
+                <span>Active Courses</span>
+                <strong>@Model.ActiveCourses</strong>
+            </div>
+            <div class="d-flex justify-content-between py-2">
+                <span>Student Enrollments</span>
+                <strong>@Model.TotalEnrollments</strong>
+            </div>
+        </div>
+    </div>
+</div>

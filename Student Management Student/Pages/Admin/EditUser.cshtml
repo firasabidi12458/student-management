@@ -1,0 +1,213 @@
+@page "{id?}"
+@model Student_Management_Student.Pages.Admin.EditUserModel
+@{
+    ViewData["Title"] = "Edit User";
+    ViewData["ActivePage"] = "ManageUsers";
+    Layout = "/Pages/Shared/_MainLayout.cshtml";
+}
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <!-- Header -->
+            <div class="mb-4">
+                <h1 class="h2 mb-2">
+                    <i class="bi bi-pencil-square me-2" style="color: #0d6efd;"></i>
+                    Edit User
+                </h1>
+                <p class="text-muted">Update user information and account settings</p>
+                <hr>
+            </div>
+
+            <!-- Error Messages -->
+            @if (Model.Errors.Any())
+            {
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <h5 class="alert-heading">
+                        <i class="bi bi-exclamation-circle me-2"></i>
+                        Unable to Update User
+                    </h5>
+                    <ul class="mb-0">
+                        @foreach (var error in Model.Errors)
+                        {
+                            <li>@error</li>
+                        }
+                    </ul>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            }
+
+            <!-- Form -->
+            @if (Model.EditedUser != null)
+            {
+                <form method="post" class="needs-validation">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                    <!-- User ID (Hidden) -->
+                    <input type="hidden" asp-for="Input.UserId" />
+
+                    <!-- Email (Read-only) -->
+                    <div class="mb-3">
+                        <label asp-for="Input.Email" class="form-label">Email Address</label>
+                        <input type="email" class="form-control" asp-for="Input.Email" readonly>
+                        <small class="form-text text-muted">Email cannot be changed</small>
+                    </div>
+
+                    <!-- First Name -->
+                    <div class="mb-3">
+                        <label asp-for="Input.FirstName" class="form-label">
+                            <span class="text-danger">*</span> First Name
+                        </label>
+                        <input type="text" class="form-control" asp-for="Input.FirstName" required>
+                        <span asp-validation-for="Input.FirstName" class="text-danger small"></span>
+                    </div>
+
+                    <!-- Last Name -->
+                    <div class="mb-3">
+                        <label asp-for="Input.LastName" class="form-label">
+                            <span class="text-danger">*</span> Last Name
+                        </label>
+                        <input type="text" class="form-control" asp-for="Input.LastName" required>
+                        <span asp-validation-for="Input.LastName" class="text-danger small"></span>
+                    </div>
+
+                    <!-- Date of Birth -->
+                    <div class="mb-3">
+                        <label asp-for="Input.DateOfBirth" class="form-label">
+                            <span class="text-danger">*</span> Date of Birth
+                        </label>
+                        <input type="date" class="form-control" asp-for="Input.DateOfBirth" required>
+                        <span asp-validation-for="Input.DateOfBirth" class="text-danger small"></span>
+                    </div>
+
+                    <!-- Active Status -->
+                    <div class="mb-4">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="activeCheckbox" asp-for="Input.IsActive">
+                            <label class="form-check-label" for="activeCheckbox">
+                                <strong>User is Active</strong>
+                            </label>
+                        </div>
+                        <small class="form-text text-muted d-block mt-2">
+                            <i class="bi bi-info-circle me-1"></i>
+                            Uncheck to deactivate this user account
+                        </small>
+                    </div>
+
+                    <!-- Divider -->
+                    <hr class="my-4">
+
+                    <!-- Password Reset Section -->
+                    <div class="card border-light bg-light mb-4">
+                        <div class="card-body">
+                            <h5 class="card-title mb-3">
+                                <i class="bi bi-key me-2" style="color: #0d6efd;"></i>
+                                Reset Password
+                            </h5>
+                            <p class="card-text text-muted small mb-3">
+                                Leave blank to keep the current password. Fill in both fields to set a new password.
+                            </p>
+
+                            <!-- New Password -->
+                            <div class="mb-3">
+                                <label asp-for="Input.NewPassword" class="form-label">New Password</label>
+                                <input type="password" class="form-control" asp-for="Input.NewPassword" placeholder="Leave blank to keep current password">
+                                <span asp-validation-for="Input.NewPassword" class="text-danger small"></span>
+                                <small class="form-text text-muted">Must be at least 6 characters long</small>
+                            </div>
+
+                            <!-- Confirm New Password -->
+                            <div class="mb-0">
+                                <label asp-for="Input.ConfirmNewPassword" class="form-label">Confirm New Password</label>
+                                <input type="password" class="form-control" asp-for="Input.ConfirmNewPassword" placeholder="Confirm new password">
+                                <span asp-validation-for="Input.ConfirmNewPassword" class="text-danger small"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Current Roles -->
+                    @if (Model.UserRoles.Any())
+                    {
+                        <div class="mb-4">
+                            <label class="form-label">Current Roles</label>
+                            <div class="d-flex flex-wrap gap-2">
+                                @foreach (var role in Model.UserRoles)
+                                {
+                                    <span class="badge bg-info text-dark">
+                                        <i class="bi bi-tag me-1"></i>@role
+                                    </span>
+                                }
+                            </div>
+                        </div>
+                    }
+
+                    <!-- Form Actions -->
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-between">
+                        <a href="/Admin/Dashboard" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-left me-2"></i>Cancel
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle me-2"></i>Save Changes
+                        </button>
+                    </div>
+                </form>
+
+                <!-- User Info Box -->
+                <div class="alert alert-info mt-4" role="alert">
+                    <h6 class="alert-heading">
+                        <i class="bi bi-info-circle me-2"></i>
+                        User Information
+                    </h6>
+                    <ul class="mb-0">
+                        <li><strong>User ID:</strong> @Model.EditedUser.Id</li>
+                        <li><strong>Created:</strong> @Model.EditedUser.CreatedAt.ToString("MM/dd/yyyy HH:mm:ss")</li>
+                        <li><strong>Last Login:</strong> @(Model.EditedUser.LockoutEnd.HasValue ? Model.EditedUser.LockoutEnd.Value.ToString("MM/dd/yyyy HH:mm:ss") : "Never")</li>
+                        <li><strong>Email Confirmed:</strong> @(Model.EditedUser.EmailConfirmed ? "Yes" : "No")</li>
+                    </ul>
+                </div>
+
+                <!-- Delete Option -->
+                <div class="mt-4 pt-3 border-top">
+                    <p class="text-muted mb-3">
+                        <i class="bi bi-info-circle me-2"></i>
+                        <strong>Need to delete this user?</strong>
+                    </p>
+                    <a href="/Admin/DeleteUser?id=@Model.EditedUser.Id" class="btn btn-outline-danger btn-sm">
+                        <i class="bi bi-trash me-2"></i>Delete User
+                    </a>
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-warning">
+                    <i class="bi bi-exclamation-triangle me-2"></i>
+                    User not found.
+                </div>
+                <a href="/Admin/Dashboard" class="btn btn-primary">
+                    <i class="bi bi-arrow-left me-2"></i>Back to Dashboard
+                </a>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            'use strict';
+            window.addEventListener('load', function () {
+                const forms = document.querySelectorAll('.needs-validation');
+                Array.prototype.slice.call(forms).forEach(function (form) {
+                    form.addEventListener('submit', function (event) {
+                        if (!form.checkValidity()) {
+                            event.preventDefault();
+                            event.stopPropagation();
+                        }
+                        form.classList.add('was-validated');
+                    }, false);
+                });
+            }, false);
+        })();
+    </script>
+}

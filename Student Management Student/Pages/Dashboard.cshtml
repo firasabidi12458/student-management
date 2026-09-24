@@ -1,0 +1,333 @@
+@page
+@model Student_Management_Student.Pages.DashboardModel
+@{
+    ViewData["Title"] = "Dashboard";
+    ViewData["ActivePage"] = "Dashboard";
+    Layout = "/Pages/Shared/_MainLayout.cshtml";
+}
+
+<!-- Alerts -->
+@if (!string.IsNullOrEmpty(Model.SuccessMessage))
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @Model.SuccessMessage
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+@if (!string.IsNullOrEmpty(Model.ErrorMessage))
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        @Model.ErrorMessage
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<!-- Welcome Header -->
+<div style="margin-bottom: 1.5rem;">
+    <h1 style="font-size: 1.5rem; font-weight: 700; margin-bottom: 0.25rem;">
+        Welcome back, @Model.CurrentUser?.FirstName! 👋
+    </h1>
+    <p style="color: var(--text-muted); font-size: 0.9rem; margin: 0;">
+        You are signed in as <strong>@Model.UserRole</strong>. All modules are listed below — you can interact only with what your role allows.
+    </p>
+</div>
+
+<!-- Role-specific stats -->
+<div class="stat-grid">
+    @if (Model.IsAdmin)
+    {
+        <div class="stat-chip">
+            <div class="stat-icon green">🎓</div>
+            <div>
+                <div class="stat-value">@Model.StudentCount</div>
+                <div class="stat-label">Students</div>
+            </div>
+        </div>
+        <div class="stat-chip">
+            <div class="stat-icon blue">👨‍🏫</div>
+            <div>
+                <div class="stat-value">@Model.TeacherCount</div>
+                <div class="stat-label">Teachers</div>
+            </div>
+        </div>
+        <div class="stat-chip">
+            <div class="stat-icon amber">📚</div>
+            <div>
+                <div class="stat-value">@Model.CourseCount</div>
+                <div class="stat-label">Courses</div>
+            </div>
+        </div>
+        <div class="stat-chip">
+            <div class="stat-icon purple">👥</div>
+            <div>
+                <div class="stat-value">@Model.TotalUsers</div>
+                <div class="stat-label">Total Users</div>
+            </div>
+        </div>
+    }
+    else if (Model.IsStudent)
+    {
+        <div class="stat-chip">
+            <div class="stat-icon purple">📚</div>
+            <div>
+                <div class="stat-value">@Model.CoursesEnrolled</div>
+                <div class="stat-label">Enrolled Courses</div>
+            </div>
+        </div>
+        <div class="stat-chip">
+            <div class="stat-icon green">🎯</div>
+            <div>
+                <div class="stat-value">@Model.Gpa.ToString("F2")</div>
+                <div class="stat-label">Current GPA</div>
+            </div>
+        </div>
+        <div class="stat-chip">
+            <div class="stat-icon cyan">📅</div>
+            <div>
+                <div class="stat-value">@Model.AttendanceRate.ToString("0")%</div>
+                <div class="stat-label">Attendance Rate</div>
+            </div>
+        </div>
+        <div class="stat-chip">
+            <div class="stat-icon amber">⭐</div>
+            <div>
+                <div class="stat-value">@Model.TotalCredits</div>
+                <div class="stat-label">Total Credits</div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="stat-chip">
+            <div class="stat-icon blue">📚</div>
+            <div>
+                <div class="stat-value">@Model.CourseCount</div>
+                <div class="stat-label">Total Courses</div>
+            </div>
+        </div>
+        <div class="stat-chip">
+            <div class="stat-icon green">👨‍🏫</div>
+            <div>
+                <div class="stat-value">—</div>
+                <div class="stat-label">My Courses</div>
+            </div>
+        </div>
+        <div class="stat-chip">
+            <div class="stat-icon amber">📢</div>
+            <div>
+                <div class="stat-value">—</div>
+                <div class="stat-label">Announcements</div>
+            </div>
+        </div>
+    }
+</div>
+
+<!-- General (all roles) -->
+<div class="card">
+    <div class="card-header-row">
+        <h2 class="card-title">General</h2>
+        <span class="badge badge-green">Available to you</span>
+    </div>
+    <div class="action-grid" style="margin-bottom: 0;">
+        <a class="action-card" asp-page="/Student/Profile">
+            <div class="action-icon">👤</div>
+            <h3>My Profile</h3>
+            <p>View and edit your personal information</p>
+        </a>
+        <a class="action-card" asp-page="/Student/Courses">
+            <div class="action-icon">📚</div>
+            <h3>My Courses</h3>
+            <p>View enrolled courses and materials</p>
+        </a>
+        <a class="action-card" asp-page="/Student/Announcements">
+            <div class="action-icon">📢</div>
+            <h3>Announcements</h3>
+            <p>Read school announcements and updates</p>
+        </a>
+    </div>
+</div>
+
+<!-- Academic (Student & Admin only) -->
+@if (Model.IsStudent || Model.IsAdmin)
+{
+    <div class="card">
+        <div class="card-header-row">
+            <h2 class="card-title">Academic</h2>
+            <span class="badge badge-green">Available to you</span>
+        </div>
+        <div class="action-grid" style="margin-bottom: 0;">
+            <a class="action-card" asp-page="/Student/Grades">
+                <div class="action-icon">📊</div>
+                <h3>My Grades</h3>
+                <p>Check your academic performance</p>
+            </a>
+            <a class="action-card" asp-page="/Student/Attendance">
+                <div class="action-icon">📋</div>
+                <h3>My Attendance</h3>
+                <p>Track your class attendance records</p>
+            </a>
+            <a class="action-card" asp-page="/Student/Schedule">
+                <div class="action-icon">⏰</div>
+                <h3>My Schedule</h3>
+                <p>View your class timetable</p>
+            </a>
+        </div>
+    </div>
+}
+
+<!-- Teaching (Teacher only) -->
+@if (Model.IsTeacher)
+{
+    <div class="card">
+        <div class="card-header-row">
+            <h2 class="card-title">Teaching</h2>
+            <span class="badge badge-green">Available to you</span>
+        </div>
+        <div class="action-grid" style="margin-bottom: 0;">
+            <a class="action-card" asp-page="/Teacher/MyCourses">
+                <div class="action-icon">📚</div>
+                <h3>My Courses</h3>
+                <p>View and manage your courses</p>
+            </a>
+            <a class="action-card" asp-page="/Teacher/Students">
+                <div class="action-icon">🎓</div>
+                <h3>Students</h3>
+                <p>View enrolled students</p>
+            </a>
+            <a class="action-card" asp-page="/Teacher/Grades">
+                <div class="action-icon">📊</div>
+                <h3>Grades</h3>
+                <p>Manage student grades</p>
+            </a>
+            <a class="action-card" asp-page="/Teacher/Attendance">
+                <div class="action-icon">📋</div>
+                <h3>Attendance</h3>
+                <p>Take and review attendance</p>
+            </a>
+            <a class="action-card" asp-page="/Teacher/Schedule">
+                <div class="action-icon">⏰</div>
+                <h3>Schedule</h3>
+                <p>View your class schedule</p>
+            </a>
+        </div>
+    </div>
+}
+
+<!-- Administration (Admin only) -->
+@if (Model.IsAdmin)
+{
+    <div class="card">
+        <div class="card-header-row">
+            <h2 class="card-title">Administration</h2>
+            <span class="badge badge-green">Available to you</span>
+        </div>
+        <div class="action-grid" style="margin-bottom: 0;">
+            <a class="action-card" asp-page="/Admin/Dashboard">
+                <div class="action-icon">🛡️</div>
+                <h3>Admin Panel</h3>
+                <p>Manage the system overview</p>
+            </a>
+            <a class="action-card" asp-page="/Admin/AddStudent">
+                <div class="action-icon">🎓</div>
+                <h3>Add Student</h3>
+                <p>Create a new student account</p>
+            </a>
+            <a class="action-card" asp-page="/Admin/AddTeacher">
+                <div class="action-icon">👨‍🏫</div>
+                <h3>Add Teacher</h3>
+                <p>Create a new teacher account</p>
+            </a>
+            <a class="action-card" asp-page="/Admin/AddCourse">
+                <div class="action-icon">📚</div>
+                <h3>Add Course</h3>
+                <p>Add a new course offering</p>
+            </a>
+            <a class="action-card" asp-page="/Admin/CreateUser">
+                <div class="action-icon">👥</div>
+                <h3>Manage Users</h3>
+                <p>Edit, create, or delete users</p>
+            </a>
+            <a class="action-card" asp-page="/Admin/ViewStats">
+                <div class="action-icon">📈</div>
+                <h3>View Stats</h3>
+                <p>System statistics and reports</p>
+            </a>
+        </div>
+    </div>
+}
+
+@if (Model.IsAdmin && Model.RecentUsers.Any())
+{
+    <div class="panel">
+        <div class="panel-title">Recent Users</div>
+        <div class="table-responsive">
+            <table class="table table-dark-custom table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Status</th>
+                        <th>Created</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var user in Model.RecentUsers)
+                    {
+                        <tr>
+                            <td><strong>@user.FullName</strong></td>
+                            <td>@user.Email</td>
+                            <td>
+                                @if (user.IsActive)
+                                {
+                                    <span class="badge bg-success">Active</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-danger">Inactive</span>
+                                }
+                            </td>
+                            <td>@user.CreatedAt.ToString("MM/dd/yyyy")</td>
+                            <td>
+                                <a asp-page="/Admin/EditUser" asp-route-id="@user.Id" class="btn btn-sm btn-outline-admin">Edit</a>
+                                <a asp-page="/Admin/DeleteUser" asp-route-id="@user.Id" class="btn btn-sm btn-outline-danger">Delete</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+
+@if (Model.IsStudent)
+{
+    <div class="card">
+        <div class="card-header-row">
+            <h2 class="card-title">Your Academic Progress</h2>
+        </div>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px,1fr)); gap:1rem;">
+            <div style="background:var(--surface-2); border-radius:12px; padding:1rem;">
+                <div style="font-size:0.75rem; color:var(--text-muted); margin-bottom:.5rem;">GPA Progress</div>
+                <div style="font-size:1.4rem; font-weight:700; color:#10b981;">@Model.Gpa.ToString("F2") / 4.00</div>
+                <div class="progress-bar-wrap" style="margin-top:.5rem;">
+                    <div class="progress-bar-fill fill-green" style="width:@((Model.Gpa / 4.0 * 100).ToString("F0"))%"></div>
+                </div>
+            </div>
+            <div style="background:var(--surface-2); border-radius:12px; padding:1rem;">
+                <div style="font-size:0.75rem; color:var(--text-muted); margin-bottom:.5rem;">Attendance</div>
+                <div style="font-size:1.4rem; font-weight:700; color:#06b6d4;">@Model.AttendanceRate.ToString("0")%</div>
+                <div class="progress-bar-wrap" style="margin-top:.5rem;">
+                    <div class="progress-bar-fill fill-blue" style="width:@Model.AttendanceRate.ToString("F0")%"></div>
+                </div>
+            </div>
+            <div style="background:var(--surface-2); border-radius:12px; padding:1rem;">
+                <div style="font-size:0.75rem; color:var(--text-muted); margin-bottom:.5rem;">Credits Completed</div>
+                <div style="font-size:1.4rem; font-weight:700; color:#f59e0b;">@Model.TotalCredits / 120</div>
+                <div class="progress-bar-wrap" style="margin-top:.5rem;">
+                    <div class="progress-bar-fill fill-amber" style="width:@((Math.Min(Model.TotalCredits, 120) / 120.0 * 100).ToString("F0"))%"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+}

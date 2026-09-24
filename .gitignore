@@ -136,7 +136,7 @@ dist/
 build/
 StudentManagement.spec
 .dotnet-hosting-8.0.30-win.exe
-Pages/
-Views/
-Startup.cs
+/Pages/
+/Views/
+/Startup.cs
 

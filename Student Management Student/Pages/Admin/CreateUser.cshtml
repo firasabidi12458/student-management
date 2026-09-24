@@ -1,0 +1,168 @@
+@page
+@model Student_Management_Student.Pages.Admin.CreateUserModel
+@{
+    ViewData["Title"] = "Create New User";
+    ViewData["ActivePage"] = "ManageUsers";
+    Layout = "/Pages/Shared/_MainLayout.cshtml";
+}
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <!-- Header -->
+            <div class="mb-4">
+                <h1 class="h2 mb-2">
+                    <i class="bi bi-person-plus-fill me-2" style="color: #0d6efd;"></i>
+                    Create New User
+                </h1>
+                <p class="text-muted">Add a new user to the system</p>
+                <hr>
+            </div>
+
+            <!-- Error Messages -->
+            @if (Model.Errors.Any())
+            {
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <h5 class="alert-heading">
+                        <i class="bi bi-exclamation-circle me-2"></i>
+                        Unable to Create User
+                    </h5>
+                    <ul class="mb-0">
+                        @foreach (var error in Model.Errors)
+                        {
+                            <li>@error</li>
+                        }
+                    </ul>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            }
+
+            <!-- Form -->
+            <form method="post" class="needs-validation">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                <!-- First Name -->
+                <div class="mb-3">
+                    <label asp-for="Input.FirstName" class="form-label">
+                        <span class="text-danger">*</span> First Name
+                    </label>
+                    <input type="text" class="form-control" asp-for="Input.FirstName" placeholder="Enter first name" required>
+                    <span asp-validation-for="Input.FirstName" class="text-danger small"></span>
+                </div>
+
+                <!-- Last Name -->
+                <div class="mb-3">
+                    <label asp-for="Input.LastName" class="form-label">
+                        <span class="text-danger">*</span> Last Name
+                    </label>
+                    <input type="text" class="form-control" asp-for="Input.LastName" placeholder="Enter last name" required>
+                    <span asp-validation-for="Input.LastName" class="text-danger small"></span>
+                </div>
+
+                <!-- Email -->
+                <div class="mb-3">
+                    <label asp-for="Input.Email" class="form-label">
+                        <span class="text-danger">*</span> Email Address
+                    </label>
+                    <input type="email" class="form-control" asp-for="Input.Email" placeholder="Enter email address" required>
+                    <span asp-validation-for="Input.Email" class="text-danger small"></span>
+                    <small class="form-text text-muted">Email will be used as username for login</small>
+                </div>
+
+                <!-- Date of Birth -->
+                <div class="mb-3">
+                    <label asp-for="Input.DateOfBirth" class="form-label">
+                        <span class="text-danger">*</span> Date of Birth
+                    </label>
+                    <input type="date" class="form-control" asp-for="Input.DateOfBirth" required>
+                    <span asp-validation-for="Input.DateOfBirth" class="text-danger small"></span>
+                </div>
+
+                <!-- Divider -->
+                <hr class="my-4">
+
+                <!-- Password -->
+                <div class="mb-3">
+                    <label asp-for="Input.Password" class="form-label">
+                        <span class="text-danger">*</span> Password
+                    </label>
+                    <input type="password" class="form-control" asp-for="Input.Password" placeholder="Enter password" required>
+                    <span asp-validation-for="Input.Password" class="text-danger small"></span>
+                    <small class="form-text text-muted">Password must be at least 6 characters long</small>
+                </div>
+
+                <!-- Confirm Password -->
+                <div class="mb-3">
+                    <label asp-for="Input.ConfirmPassword" class="form-label">
+                        <span class="text-danger">*</span> Confirm Password
+                    </label>
+                    <input type="password" class="form-control" asp-for="Input.ConfirmPassword" placeholder="Confirm password" required>
+                    <span asp-validation-for="Input.ConfirmPassword" class="text-danger small"></span>
+                </div>
+
+                <!-- Divider -->
+                <hr class="my-4">
+
+                <!-- Assign Admin Role Checkbox -->
+                <div class="mb-4">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="adminCheckbox" asp-for="Input.AssignAdminRole">
+                        <label class="form-check-label" for="adminCheckbox">
+                            <strong>Assign Admin Role</strong>
+                        </label>
+                    </div>
+                    <small class="form-text text-muted d-block mt-2">
+                        <i class="bi bi-info-circle me-1"></i>
+                        Check this box to grant admin privileges to this user
+                    </small>
+                </div>
+
+                <!-- Form Actions -->
+                <div class="d-grid gap-2 d-md-flex justify-content-md-between">
+                    <a href="/Admin/Dashboard" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left me-2"></i>Cancel
+                    </a>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-circle me-2"></i>Create User
+                    </button>
+                </div>
+            </form>
+
+            <!-- Info Box -->
+            <div class="alert alert-info mt-4" role="alert">
+                <h6 class="alert-heading">
+                    <i class="bi bi-info-circle me-2"></i>
+                    Important Information
+                </h6>
+                <ul class="mb-0">
+                    <li>The email address will be used as the username for login</li>
+                    <li>Passwords must be at least 6 characters long</li>
+                    <li>Users will need to confirm their email before their account is fully activated</li>
+                    <li>Admin users can manage other users and system settings</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        // Client-side form validation
+        (function () {
+            'use strict';
+            window.addEventListener('load', function () {
+                const forms = document.querySelectorAll('.needs-validation');
+                Array.prototype.slice.call(forms).forEach(function (form) {
+                    form.addEventListener('submit', function (event) {
+                        if (!form.checkValidity()) {
+                            event.preventDefault();
+                            event.stopPropagation();
+                        }
+                        form.classList.add('was-validated');
+                    }, false);
+                });
+            }, false);
+        })();
+    </script>
+}

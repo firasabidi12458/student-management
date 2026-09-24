@@ -1,0 +1,16 @@
+@page
+@model Student_Management_Student.Pages.AccessDeniedModel
+@{
+    ViewData["Title"] = "Access Denied";
+    ViewData["ActivePage"] = "";
+    Layout = "/Pages/Shared/_MainLayout.cshtml";
+}
+
+<div class="card" style="max-width: 520px; margin: 2rem auto; text-align: center;">
+    <div style="font-size: 3rem; margin-bottom: 1rem;">🔒</div>
+    <h1 style="font-size: 1.5rem; font-weight: 700; margin-bottom: 0.5rem;">Access Denied</h1>
+    <p style="color: var(--text-muted); margin-bottom: 1.5rem;">
+        You don't have permission to access this page. Your account role limits what you can interact with.
+    </p>
+    <a asp-page="/Dashboard" class="btn btn-admin">Back to Dashboard</a>
+</div>

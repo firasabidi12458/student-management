@@ -1,0 +1,505 @@
+@using Microsoft.AspNetCore.Identity
+@using StudentManagementSystem.Models
+@inject SignInManager<AppUser> SignInManager
+@inject UserManager<AppUser> UserManager
+@inject Student_Management_Student.Services.RoleManagementService RoleService
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Teacher Portal</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #059669;
+            --primary-dark: #047857;
+            --primary-light: #34d399;
+            --accent: #10b981;
+            --accent-green: #10b981;
+            --accent-amber: #f59e0b;
+            --accent-red: #ef4444;
+            --accent-blue: #3b82f6;
+            --bg: #0f172a;
+            --surface: #1e293b;
+            --surface-2: #273349;
+            --border: rgba(255, 255, 255, 0.07);
+            --text: #f1f5f9;
+            --text-muted: #94a3b8;
+            --sidebar-w: 260px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+        }
+
+        .sidebar {
+            width: var(--sidebar-w);
+            height: 100vh;
+            background: var(--surface);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 100;
+            overflow: hidden;
+            transition: transform 0.3s ease;
+        }
+
+        .sidebar-logo {
+            padding: 1.5rem 1.5rem 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .sidebar-logo .brand {
+            font-size: 1rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary-light), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .sidebar-logo .subtitle {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+
+        .user-card {
+            padding: 1.25rem 1.5rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .user-avatar {
+            width: 42px;
+            height: 42px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: white;
+            flex-shrink: 0;
+        }
+
+        .user-info .name {
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .user-info .role {
+            font-size: 0.7rem;
+            color: var(--primary-light);
+            margin-top: 2px;
+        }
+
+        .nav-section {
+            padding: 1rem 0;
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .nav-label {
+            font-size: 0.65rem;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            padding: 0 1.5rem 0.5rem;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.65rem 1.5rem;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: background 0.15s, color 0.15s;
+            border-left: 3px solid transparent;
+        }
+
+        .nav-item:hover {
+            background: rgba(16, 185, 129, 0.06);
+            color: var(--text);
+        }
+
+        .nav-item.active {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--primary-light);
+            border-left-color: var(--primary-light);
+        }
+
+        .nav-item .icon {
+            font-size: 1rem;
+            width: 1.25rem;
+            text-align: center;
+        }
+
+        .sidebar-footer {
+            padding: 1rem 1.5rem;
+            border-top: 1px solid var(--border);
+        }
+
+        .logout-btn {
+            width: 100%;
+            background: rgba(239, 68, 68, 0.08);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+            color: #fca5a5;
+            padding: 0.6rem 1rem;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            justify-content: center;
+            font-family: 'Inter', sans-serif;
+            transition: background 0.2s;
+        }
+
+        .logout-btn:hover {
+            background: rgba(239, 68, 68, 0.15);
+        }
+
+        .main-content {
+            margin-left: var(--sidebar-w);
+            flex: 1;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .topbar {
+            padding: 1rem 2rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--surface);
+        }
+
+        .topbar-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .topbar-date {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .page-body {
+            padding: 2rem;
+            flex: 1;
+        }
+
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-chip {
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+        }
+
+        .stat-icon.green {
+            background: rgba(16, 185, 129, 0.15);
+        }
+
+        .stat-icon.blue {
+            background: rgba(59, 130, 246, 0.15);
+        }
+
+        .stat-icon.amber {
+            background: rgba(245, 158, 11, 0.15);
+        }
+
+        .stat-icon.purple {
+            background: rgba(139, 92, 246, 0.15);
+        }
+
+        .stat-value {
+            font-size: 1.75rem;
+            font-weight: 700;
+            line-height: 1;
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 0.25rem;
+        }
+
+        .panel {
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .panel-title {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        /* Action grid */
+        .action-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .action-card {
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-decoration: none;
+            color: var(--text);
+            transition: border-color 0.2s, transform 0.15s;
+            display: block;
+        }
+
+        .action-card:hover {
+            border-color: rgba(16, 185, 129, 0.4);
+            transform: translateY(-2px);
+            color: var(--text);
+        }
+
+        .action-card .action-icon { font-size: 2rem; margin-bottom: 0.75rem; }
+        .action-card h3 { font-size: 1rem; font-weight: 600; margin-bottom: 0.35rem; }
+        .action-card p { font-size: 0.8rem; color: var(--text-muted); margin: 0; }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .data-table th {
+            font-size: 0.72rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            padding: 0.6rem 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .data-table td {
+            padding: 0.8rem 1rem;
+            font-size: 0.875rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+        }
+
+        .data-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .data-table tr:hover td {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .badge {
+            padding: 0.2rem 0.6rem;
+            border-radius: 20px;
+            font-size: 0.72rem;
+            font-weight: 600;
+        }
+
+        .badge-green {
+            background: rgba(16, 185, 129, 0.15);
+            color: #34d399;
+        }
+
+        .badge-amber {
+            background: rgba(245, 158, 11, 0.15);
+            color: #fbbf24;
+        }
+
+        .badge-red {
+            background: rgba(239, 68, 68, 0.15);
+            color: #f87171;
+        }
+
+        .badge-blue {
+            background: rgba(59, 130, 246, 0.15);
+            color: #93c5fd;
+        }
+
+        .hamburger {
+            display: none;
+            background: none;
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 0.4rem 0.6rem;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        @@media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .sidebar.open {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .hamburger {
+                display: block;
+            }
+
+            .page-body {
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="sidebar" id="sidebar">
+        <div class="sidebar-logo">
+            <div class="brand">👨‍🏫 Teacher Portal</div>
+            <div class="subtitle">Class Management</div>
+        </div>
+
+        @{
+            var me = await UserManager.GetUserAsync(User);
+            var myInitials = ((me?.FirstName?.Length > 0 ? me.FirstName[0].ToString() : "") +
+            (me?.LastName?.Length > 0 ? me.LastName[0].ToString() : "")).ToUpper();
+            var activePage = ViewData["ActivePage"]?.ToString() ?? "";
+            var myPerms = me != null ? await RoleService.GetUserPermissionNamesAsync(me.Id) : new HashSet<string>();
+        }
+
+        <div class="user-card">
+            <div class="user-avatar">@myInitials</div>
+            <div class="user-info">
+                <div class="name">@me?.FullName</div>
+                <div class="role">● Teacher</div>
+            </div>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-label">Teaching</div>
+
+            @if (myPerms.Contains("stats.view"))
+            {
+                <a class="nav-item @(activePage == "Dashboard" ? "active" : "")" asp-page="/Teacher/Dashboard">
+                    <span class="icon">🏠</span> Dashboard
+                </a>
+            }
+            @if (myPerms.Contains("courses.view"))
+            {
+                <a class="nav-item @(activePage == "MyCourses" ? "active" : "")" asp-page="/Teacher/MyCourses">
+                    <span class="icon">📚</span> My Courses
+                </a>
+                <a class="nav-item @(activePage == "Schedule" ? "active" : "")" asp-page="/Teacher/Schedule">
+                    <span class="icon">⏰</span> Schedule
+                </a>
+            }
+            @if (myPerms.Contains("users.view"))
+            {
+                <a class="nav-item @(activePage == "Students" ? "active" : "")" asp-page="/Teacher/Students">
+                    <span class="icon">🎓</span> Students
+                </a>
+            }
+            @if (myPerms.Contains("grades.view"))
+            {
+                <a class="nav-item @(activePage == "Grades" ? "active" : "")" asp-page="/Teacher/Grades">
+                    <span class="icon">📊</span> Grades
+                </a>
+            }
+            @if (myPerms.Contains("attendance.view"))
+            {
+                <a class="nav-item @(activePage == "Attendance" ? "active" : "")" asp-page="/Teacher/Attendance">
+                    <span class="icon">📋</span> Attendance
+                </a>
+            }
+        </div>
+
+        <div class="sidebar-footer">
+            <form method="post" asp-page="/Account/Logout">
+                <button type="submit" class="logout-btn">
+                    <span>🚪</span> Sign Out
+                </button>
+            </form>
+        </div>
+    </nav>
+
+    <div class="main-content">
+        <div class="topbar">
+            <div style="display:flex; align-items:center; gap:1rem;">
+                <button class="hamburger"
+                    onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+                <span class="topbar-title">@ViewData["Title"]</span>
+            </div>
+            <div class="topbar-date">@DateTime.Now.ToString("dddd, MMMM dd yyyy")</div>
+        </div>
+
+        <div class="page-body">
+            @RenderBody()
+        </div>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+
+</html>

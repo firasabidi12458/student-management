@@ -1,0 +1,46 @@
+@page
+@model Student_Management_Student.Pages.Teacher.ScheduleModel
+@{
+    Layout = "_TeacherLayout";
+    ViewData["Title"] = "Schedule";
+    ViewData["ActivePage"] = "Schedule";
+}
+
+@if (!string.IsNullOrEmpty(Model.ErrorMessage))
+{
+    <div class="alert alert-danger">@Model.ErrorMessage</div>
+}
+
+<div class="panel">
+    <div class="panel-title">⏰ Weekly Schedule</div>
+    @if (Model.Schedules.Any())
+    {
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Day</th>
+                    <th>Start Time</th>
+                    <th>End Time</th>
+                    <th>Room</th>
+                    <th>Building</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var schedule in Model.Schedules)
+                {
+                    <tr>
+                        <td><strong>@schedule.DayOfWeek</strong></td>
+                        <td>@schedule.StartTime.ToString(@"hh\:mm")</td>
+                        <td>@schedule.EndTime.ToString(@"hh\:mm")</td>
+                        <td>@schedule.Room</td>
+                        <td>@schedule.Building</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+    else
+    {
+        <p class="text-muted">No schedule entries found.</p>
+    }
+</div>

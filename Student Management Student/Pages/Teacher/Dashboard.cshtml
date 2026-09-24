@@ -1,0 +1,281 @@
+@page
+@model Student_Management_Student.Pages.Teacher.DashboardModel
+@using Microsoft.AspNetCore.Identity
+@using StudentManagementSystem.Models
+@inject SignInManager<AppUser> SignInManager
+@inject UserManager<AppUser> UserManager
+@inject Student_Management_Student.Services.RoleManagementService RoleService
+@{
+    Layout = "_TeacherLayout";
+    ViewData["Title"] = "Teacher Dashboard";
+    ViewData["ActivePage"] = "Dashboard";
+    var tMe = await UserManager.GetUserAsync(User);
+    var tPerms = tMe != null ? await RoleService.GetUserPermissionNamesAsync(tMe.Id) : new HashSet<string>();
+}
+
+@if (!string.IsNullOrEmpty(Model.ErrorMessage))
+{
+    <div class="alert alert-danger">@Model.ErrorMessage</div>
+}
+
+@if (!string.IsNullOrEmpty(Model.SuccessMessage))
+{
+    <div class="alert alert-success">@Model.SuccessMessage</div>
+}
+
+<!-- Stats Row -->
+<div class="stat-grid">
+    <div class="stat-chip">
+        <div class="stat-icon green">📚</div>
+        <div>
+            <div class="stat-value">@Model.CourseCount</div>
+            <div class="stat-label">My Courses</div>
+        </div>
+    </div>
+    <div class="stat-chip">
+        <div class="stat-icon blue">🎓</div>
+        <div>
+            <div class="stat-value">@Model.TotalStudents</div>
+            <div class="stat-label">Total Students</div>
+        </div>
+    </div>
+    <div class="stat-chip">
+        <div class="stat-icon amber">⏰</div>
+        <div>
+            <div class="stat-value">@Model.ScheduleCount</div>
+            <div class="stat-label">Weekly Classes</div>
+        </div>
+    </div>
+    <div class="stat-chip">
+        <div class="stat-icon purple">📊</div>
+        <div>
+            <div class="stat-value">@Model.RecentGrades.Count</div>
+            <div class="stat-label">Recent Grades</div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="action-grid">
+    @if (tPerms.Contains("courses.view"))
+    {
+        <a class="action-card" asp-page="/Teacher/MyCourses">
+            <div class="action-icon">📚</div>
+            <h3>My Courses</h3>
+            <p>View and manage your courses</p>
+        </a>
+        <a class="action-card" asp-page="/Teacher/Schedule">
+            <div class="action-icon">⏰</div>
+            <h3>Schedule</h3>
+            <p>View your class schedule</p>
+        </a>
+    }
+    @if (tPerms.Contains("users.view"))
+    {
+        <a class="action-card" asp-page="/Teacher/Students">
+            <div class="action-icon">🎓</div>
+            <h3>Students</h3>
+            <p>View enrolled students</p>
+        </a>
+    }
+    @if (tPerms.Contains("grades.view"))
+    {
+        <a class="action-card" asp-page="/Teacher/Grades">
+            <div class="action-icon">📊</div>
+            <h3>Grades</h3>
+            <p>Manage student grades</p>
+        </a>
+    }
+    @if (tPerms.Contains("attendance.view"))
+    {
+        <a class="action-card" asp-page="/Teacher/Attendance">
+            <div class="action-icon">📋</div>
+            <h3>Attendance</h3>
+            <p>Take and review attendance</p>
+        </a>
+    }
+</div>
+
+<!-- Today's Classes -->
+<div class="panel">
+    <div class="panel-title">📅 Today's Classes</div>
+    @if (Model.TodayClasses.Any())
+    {
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Course</th>
+                    <th>Start Time</th>
+                    <th>End Time</th>
+                    <th>Room</th>
+                    <th>Building</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var cls in Model.TodayClasses)
+                {
+                    <tr>
+                        <td><strong>@cls.Course?.Code</strong> - @cls.Course?.Name</td>
+                        <td>@cls.StartTime.ToString(@"hh\:mm")</td>
+                        <td>@cls.EndTime.ToString(@"hh\:mm")</td>
+                        <td>@cls.Room</td>
+                        <td>@cls.Building</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+    else
+    {
+        <p class="text-muted">No classes scheduled for today.</p>
+    }
+</div>
+
+<!-- My Courses -->
+<div class="panel">
+    <div class="panel-title">📚 My Courses</div>
+    @if (Model.Courses.Any())
+    {
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Code</th>
+                    <th>Name</th>
+                    <th>Credits</th>
+                    <th>Room</th>
+                    <th>Enrolled</th>
+                    <th>Capacity</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var course in Model.Courses)
+                {
+                    <tr>
+                        <td><strong>@course.Code</strong></td>
+                        <td>@course.Name</td>
+                        <td>@course.Credits</td>
+                        <td>@course.Room</td>
+                        <td>@course.EnrolledCount</td>
+                        <td>@course.Capacity</td>
+                        <td>
+                            <span class="badge badge-green">@course.Status</span>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+    else
+    {
+        <p class="text-muted">No courses assigned yet.</p>
+    }
+</div>
+
+<!-- Two Column Layout -->
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+    <!-- Recent Grades -->
+    <div class="panel">
+        <div class="panel-title">📊 Recent Grades</div>
+        @if (Model.RecentGrades.Any())
+        {
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Assessment</th>
+                        <th>Type</th>
+                        <th>Score</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var grade in Model.RecentGrades)
+                    {
+                        <tr>
+                            <td>@grade.AssessmentName</td>
+                            <td>
+                                <span class="badge badge-blue">@grade.AssessmentType</span>
+                            </td>
+                            <td>@grade.Score / @grade.MaxScore</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+        else
+        {
+            <p class="text-muted">No grades recorded yet.</p>
+        }
+    </div>
+
+    <!-- Attendance Summary -->
+    <div class="panel">
+        <div class="panel-title">📋 Attendance Summary</div>
+        @if (Model.AttendanceSummary.Any())
+        {
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Status</th>
+                        <th>Count</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var kvp in Model.AttendanceSummary.OrderByDescending(k => k.Value))
+                    {
+                        var badgeClass = kvp.Key switch
+                        {
+                            "Present" => "badge-green",
+                            "Absent" => "badge-red",
+                            "Late" => "badge-amber",
+                            "Excused" => "badge-blue",
+                            _ => "badge-green"
+                        };
+                        <tr>
+                            <td><span class="badge @badgeClass">@kvp.Key</span></td>
+                            <td><strong>@kvp.Value</strong></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+        else
+        {
+            <p class="text-muted">No attendance records yet.</p>
+        }
+    </div>
+</div>
+
+<!-- Schedule -->
+<div class="panel">
+    <div class="panel-title">⏰ Weekly Schedule</div>
+    @if (Model.Schedules.Any())
+    {
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Day</th>
+                    <th>Start Time</th>
+                    <th>End Time</th>
+                    <th>Room</th>
+                    <th>Building</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var schedule in Model.Schedules)
+                {
+                    <tr>
+                        <td><strong>@schedule.DayOfWeek</strong></td>
+                        <td>@schedule.StartTime.ToString(@"hh\:mm")</td>
+                        <td>@schedule.EndTime.ToString(@"hh\:mm")</td>
+                        <td>@schedule.Room</td>
+                        <td>@schedule.Building</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+    else
+    {
+        <p class="text-muted">No schedule entries found.</p>
+    }
+</div>

@@ -1,0 +1,44 @@
+@page
+@model Student_Management_Student.Pages.Teacher.StudentsModel
+@{
+    Layout = "_TeacherLayout";
+    ViewData["Title"] = "Students";
+    ViewData["ActivePage"] = "Students";
+}
+
+@if (!string.IsNullOrEmpty(Model.ErrorMessage))
+{
+    <div class="alert alert-danger">@Model.ErrorMessage</div>
+}
+
+<div class="panel">
+    <div class="panel-title">🎓 Enrolled Students</div>
+    @if (Model.Students.Any())
+    {
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Course</th>
+                    <th>Enrolled Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var student in Model.Students)
+                {
+                    <tr>
+                        <td><strong>@student.FullName</strong></td>
+                        <td>@student.Email</td>
+                        <td>@student.CourseName</td>
+                        <td>@student.EnrollmentDate.ToString("MM/dd/yyyy")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+    else
+    {
+        <p class="text-muted">No students enrolled in your courses yet.</p>
+    }
+</div>

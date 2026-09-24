@@ -1,0 +1,55 @@
+@page
+@model Student_Management_Student.Pages.Teacher.MyCoursesModel
+@{
+    Layout = "_TeacherLayout";
+    ViewData["Title"] = "My Courses";
+    ViewData["ActivePage"] = "MyCourses";
+}
+
+@if (!string.IsNullOrEmpty(Model.ErrorMessage))
+{
+    <div class="alert alert-danger">@Model.ErrorMessage</div>
+}
+
+@if (!string.IsNullOrEmpty(Model.SuccessMessage))
+{
+    <div class="alert alert-success">@Model.SuccessMessage</div>
+}
+
+<div class="panel">
+    <div class="panel-title">📚 My Courses</div>
+    @if (Model.Courses.Any())
+    {
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Code</th>
+                    <th>Name</th>
+                    <th>Credits</th>
+                    <th>Room</th>
+                    <th>Enrolled</th>
+                    <th>Capacity</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var course in Model.Courses)
+                {
+                    <tr>
+                        <td><strong>@course.Code</strong></td>
+                        <td>@course.Name</td>
+                        <td>@course.Credits</td>
+                        <td>@course.Room</td>
+                        <td>@course.EnrolledCount</td>
+                        <td>@course.Capacity</td>
+                        <td><span class="badge badge-green">@course.Status</span></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+    else
+    {
+        <p class="text-muted">No courses assigned yet.</p>
+    }
+</div>

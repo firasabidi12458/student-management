@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Report xmlns="http://schemas.microsoft.com/sqlserver/reporting/2008/01/reportdefinition" xmlns:rd="http://schemas.microsoft.com/SQLServer/reporting/reportdesigner">
+  <AutoRefresh>0</AutoRefresh>
+  <DataSources>
+    <DataSource Name="DataSource">
+      <ConnectionProperties>
+        <DataProvider>SQL</DataProvider>
+        <ConnectString>Data Source=.;Initial Catalog=StudentManagementSystem</ConnectString>
+      </ConnectionProperties>
+      <rd:DataSourceID>fc670fe4-6086-47a4-b2a0-c8bdd99fdfb2</rd:DataSourceID>
+    </DataSource>
+  </DataSources>
+  <DataSets>
+    <DataSet Name="DataSet1">
+      <Query>
+        <DataSourceName>DataSource</DataSourceName>
+        <CommandText>SELECT Code, Name, Instructor, Credits, Capacity, EnrolledCount, Status FROM Courses</CommandText>
+      </Query>
+      <Fields>
+        <Field Name="Code"><DataField>Code</DataField><rd:TypeName>System.String</rd:TypeName></Field>
+        <Field Name="Name"><DataField>Name</DataField><rd:TypeName>System.String</rd:TypeName></Field>
+        <Field Name="Instructor"><DataField>Instructor</DataField><rd:TypeName>System.String</rd:TypeName></Field>
+        <Field Name="Credits"><DataField>Credits</DataField><rd:TypeName>System.Int32</rd:TypeName></Field>
+        <Field Name="Capacity"><DataField>Capacity</DataField><rd:TypeName>System.Int32</rd:TypeName></Field>
+        <Field Name="EnrolledCount"><DataField>EnrolledCount</DataField><rd:TypeName>System.Int32</rd:TypeName></Field>
+        <Field Name="Status"><DataField>Status</DataField><rd:TypeName>System.String</rd:TypeName></Field>
+      </Fields>
+    </DataSet>
+  </DataSets>
+  <Body>
+    <ReportItems>
+      <Textbox Name="Title">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>Courses Report — Student Management System</Value><Style><FontSize>14pt</FontSize><FontWeight>Bold</FontWeight><Color>#4f46e5</Color></Style></TextRun></TextRuns><Style><TextAlign>Center</TextAlign></Style></Paragraph></Paragraphs>
+        <Top>0.2in</Top><Left>0.2in</Left><Height>0.3in</Height><Width>7.1in</Width>
+      </Textbox>
+      <Tablix Name="Tablix1">
+        <TablixBody>
+          <TablixColumns>
+            <TablixColumn><Width>1.0in</Width></TablixColumn>
+            <TablixColumn><Width>2.2in</Width></TablixColumn>
+            <TablixColumn><Width>1.4in</Width></TablixColumn>
+            <TablixColumn><Width>0.7in</Width></TablixColumn>
+            <TablixColumn><Width>0.9in</Width></TablixColumn>
+            <TablixColumn><Width>0.9in</Width></TablixColumn>
+          </TablixColumns>
+          <TablixRows>
+            <TablixRow>
+              <Height>0.25in</Height>
+              <TablixCells>
+                <TablixCell><CellContents><Textbox Name="hdr_Code"><CanGrow>true</CanGrow><Paragraphs><Paragraph><TextRuns><TextRun><Value>Code</Value><Style><FontWeight>Bold</FontWeight></Style></TextRun></TextRuns></Paragraph></Paragraphs><Style><BackgroundColor>#4f46e5</BackgroundColor><Color>White</Color></Style></Textbox></CellContents></TablixCell>
+                <TablixCell><CellContents><Textbox Name="hdr_Name"><CanGrow>true</CanGrow><Paragraphs><Paragraph><TextRuns><TextRun><Value>Course Name</Value><Style><FontWeight>Bold</FontWeight></Style></TextRun></TextRuns></Paragraph></Paragraphs><Style><BackgroundColor>#4f46e5</BackgroundColor><Color>White</Color></Style></Textbox></CellContents></TablixCell>
+                <TablixCell><CellContents><Textbox Name="hdr_Instructor"><CanGrow>true</CanGrow><Paragraphs><Paragraph><TextRuns><TextRun><Value>Instructor</Value><Style><FontWeight>Bold</FontWeight></Style></TextRun></TextRuns></Paragraph></Paragraphs><Style><BackgroundColor>#4f46e5</BackgroundColor><Color>White</Color></Style></Textbox></CellContents></TablixCell>
+                <TablixCell><CellContents><Textbox Name="hdr_Credits"><CanGrow>true</CanGrow><Paragraphs><Paragraph><TextRuns><TextRun><Value>Credits</Value><Style><FontWeight>Bold</FontWeight></Style></TextRun></TextRuns></Paragraph></Paragraphs><Style><BackgroundColor>#4f46e5</BackgroundColor><Color>White</Color></Style></Textbox></CellContents></TablixCell>
+                <TablixCell><CellContents><Textbox Name="hdr_Enrolled"><CanGrow>true</CanGrow><Paragraphs><Paragraph><TextRuns><TextRun><Value>Enrolled</Value><Style><FontWeight>Bold</FontWeight></Style></TextRun></TextRuns></Paragraph></Paragraphs><Style><BackgroundColor>#4f46e5</BackgroundColor><Color>White</Color></Style></Textbox></CellContents></TablixCell>
+                <TablixCell><CellContents><Textbox Name="hdr_Status"><CanGrow>true</CanGrow><Paragraphs><Paragraph><TextRuns><TextRun><Value>Status</Value><Style><FontWeight>Bold</FontWeight></Style></TextRun></TextRuns></Paragraph></Paragraphs><Style><BackgroundColor>#4f46e5</BackgroundColor><Color>White</Color></Style></Textbox></CellContents></TablixCell>
+              </TablixCells>
+            </TablixRow>
+            <TablixRow>
+              <Height>0.22in</Height>
+              <TablixCells>
+                <TablixCell><CellContents><Textbox Name="Code"><CanGrow>true</CanGrow><Paragraphs><Paragraph><TextRuns><TextRun><Value>=Fields!Code.Value</Value></TextRun></TextRuns></Paragraph></Paragraphs><Style></Style></Textbox></CellContents></TablixCell>
+                <TablixCell><CellContents><Textbox Name="Name"><CanGrow>true</CanGrow><Paragraphs><Paragraph><TextRuns><TextRun><Value>=Fields!Name.Value</Value></TextRun></TextRuns></Paragraph></Paragraphs><Style></Style></Textbox></CellContents></TablixCell>
+                <TablixCell><CellContents><Textbox Name="Instructor"><CanGrow>true</CanGrow><Paragraphs><Paragraph><TextRuns><TextRun><Value>=Fields!Instructor.Value</Value></TextRun></TextRuns></Paragraph></Paragraphs><Style></Style></Textbox></CellContents></TablixCell>
+                <TablixCell><CellContents><Textbox Name="Credits"><CanGrow>true</CanGrow><Paragraphs><Paragraph><TextRuns><TextRun><Value>=Fields!Credits.Value</Value></TextRun></TextRuns></Paragraph></Paragraphs><Style><TextAlign>Center</TextAlign></Style></Textbox></CellContents></TablixCell>
+                <TablixCell><CellContents><Textbox Name="EnrolledCount"><CanGrow>true</CanGrow><Paragraphs><Paragraph><TextRuns><TextRun><Value>=Fields!EnrolledCount.Value &amp; "/" &amp; Fields!Capacity.Value</Value></TextRun></TextRuns></Paragraph></Paragraphs><Style><TextAlign>Center</TextAlign></Style></Textbox></CellContents></TablixCell>
+                <TablixCell><CellContents><Textbox Name="Status"><CanGrow>true</CanGrow><Paragraphs><Paragraph><TextRuns><TextRun><Value>=Fields!Status.Value</Value></TextRun></TextRuns></Paragraph></Paragraphs><Style></Style></Textbox></CellContents></TablixCell>
+              </TablixCells>
+            </TablixRow>
+          </TablixRows>
+        </TablixBody>
+        <TablixColumnHierarchy><TablixMembers><TablixMember /><TablixMember /><TablixMember /><TablixMember /><TablixMember /><TablixMember /></TablixMembers></TablixColumnHierarchy>
+        <TablixRowHierarchy><TablixMembers><TablixMember><KeepWithGroup>After</KeepWithGroup></TablixMember><TablixMember><Group Name="Details" /></TablixMember></TablixMembers></TablixRowHierarchy>
+        <DataSetName>DataSet1</DataSetName>
+        <Top>0.6in</Top><Left>0.2in</Left><Height>0.47in</Height><Width>7.1in</Width>
+      </Tablix>
+    </ReportItems>
+    <Height>1.2in</Height>
+  </Body>
+  <Width>7.5in</Width>
+  <Page>
+    <PageHeight>11in</PageHeight>
+    <PageWidth>8.5in</PageWidth>
+    <LeftMargin>0.5in</LeftMargin>
+    <RightMargin>0.5in</RightMargin>
+    <TopMargin>0.5in</TopMargin>
+    <BottomMargin>0.5in</BottomMargin>
+  </Page>
+  <rd:ReportUnitType>Inch</rd:ReportUnitType>
+  <rd:ReportID>courses-report-001</rd:ReportID>
+</Report>
